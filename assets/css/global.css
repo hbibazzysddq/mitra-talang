@@ -1,0 +1,133 @@
+/* tema hangat Mitra Talang di atas Bootstrap 5.3.9 */
+body {
+    font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+    background-color: #faf8f5;
+    color: #1c1917;
+}
+
+.label-kecil {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8c6239;
+    margin-bottom: 6px;
+}
+
+.btn-dark {
+    background-color: #1c1917;
+    border-color: #1c1917;
+}
+
+.btn-dark:hover {
+    background-color: #332e2a;
+    border-color: #332e2a;
+}
+
+.btn-wa {
+    background-color: #2f5d46;
+    border-color: #2f5d46;
+    color: #ffffff;
+}
+
+.btn-wa:hover {
+    background-color: #244936;
+    border-color: #244936;
+    color: #ffffff;
+}
+
+.kartu-mtl {
+    border-color: #e7e2d9;
+    transition: box-shadow 0.2s;
+}
+
+.kartu-mtl:hover {
+    box-shadow: 0 8px 20px rgba(28, 25, 23, 0.08);
+}
+
+.navbar .nav-link {
+    color: #57534e;
+    border-bottom: 2px solid transparent;
+}
+
+.navbar .nav-link:hover {
+    color: #1c1917;
+}
+
+.navbar .nav-link.active {
+    color: #1c1917;
+    border-bottom-color: #8c6239;
+}
+
+.nav-pills .nav-link {
+    color: #57534e;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #1c1917;
+    color: #ffffff;
+}
+
+.qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d6cec2;
+    border-radius: 6px;
+    background-color: #ffffff;
+}
+
+.qty-box button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.qty-box span {
+    min-width: 28px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.item-keranjang img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* footer gelap */
+.footer-mtl {
+    background-color: #1c1917;
+    color: #c7bfb4;
+}
+
+.footer-mtl a {
+    color: #e7e2d9;
+}
+
+.footer-catatan,
+.footer-bawah {
+    color: #9c9489;
+}
+
+.footer-bawah {
+    border-top: 1px solid #332e2a !important;
+}
+
+/* toast notifikasi */
+.toast-mtl {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1080;
+    background-color: #1c1917;
+    color: #ffffff;
+    padding: 11px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
