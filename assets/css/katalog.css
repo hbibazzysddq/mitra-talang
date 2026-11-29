@@ -1,0 +1,39 @@
+/* style khusus halaman katalog produk */
+.tab-cepat a {
+    background-color: #ffffff;
+    border: 1px solid #e7e2d9;
+    color: #57534e;
+    font-weight: 600;
+}
+
+.tab-cepat a.aktif {
+    background-color: #f5ede4;
+    border-color: #8c6239;
+    color: #1c1917;
+}
+
+.link-reset {
+    color: #8c6239;
+}
+
+.produk-img {
+    height: 230px;
+    object-fit: cover;
+}
+
+.detail-img {
+    height: 250px;
+    object-fit: cover;
+}
+
+.badge-produk {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+@media (max-width: 768px) {
+    .produk-img {
+        height: 200px;
+    }
+}

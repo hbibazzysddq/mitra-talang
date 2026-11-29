@@ -1,0 +1,64 @@
+/* style khusus halaman profil usaha */
+.banner-profil img {
+    height: 320px;
+    object-fit: cover;
+}
+
+.profil-sidebar {
+    position: sticky;
+    top: 90px;
+}
+
+.profil-link {
+    padding: 8px 12px;
+    border-left: 3px solid transparent;
+    color: #78716c;
+    font-size: 14px;
+}
+
+.profil-link:hover {
+    background-color: #f3efe8;
+    color: #1c1917;
+}
+
+.profil-link.aktif {
+    border-left-color: #8c6239;
+    background-color: #f5ede4;
+    color: #1c1917;
+    font-weight: 700;
+}
+
+.bagian-profil {
+    scroll-margin-top: 90px;
+}
+
+.badge-nomor {
+    background-color: #f5ede4;
+    color: #8c6239;
+}
+
+@media (max-width: 991px) {
+    .profil-sidebar {
+        position: static;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .profil-link {
+        white-space: nowrap;
+        border-left: none;
+        border: 1px solid #e7e2d9;
+        border-radius: 6px;
+        background-color: #ffffff;
+    }
+
+    .profil-link.aktif {
+        border-color: #8c6239;
+    }
+}
+
+@media (max-width: 576px) {
+    .banner-profil img {
+        height: 200px;
+    }
+}
