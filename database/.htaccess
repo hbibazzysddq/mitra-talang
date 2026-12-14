@@ -1,0 +1,6 @@
+# Blokir akses langsung ke berkas skema dan data awal
+<FilesMatch "\.(sql|md)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
