@@ -1,0 +1,6 @@
+# Blokir eksekusi skrip di folder uploads
+<FilesMatch "\.(php|phtml|phar|phps|pht)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
