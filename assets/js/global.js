@@ -6,6 +6,18 @@ function formatRupiah(angka) {
     return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
 }
 
+function escHtml(teks) {
+    return String(teks).replace(/[&<>"']/g, function (karakter) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[karakter];
+    });
+}
+
 function tampilToast(pesan) {
     var toast = document.getElementById('toast-notif');
     if (!toast) return;
@@ -14,7 +26,7 @@ function tampilToast(pesan) {
     clearTimeout(timerToast);
     timerToast = setTimeout(function () {
         toast.classList.add('d-none');
-    }, 2500);
+    }, 4000);
 }
 
 function ambilKeranjang() {
@@ -118,7 +130,7 @@ function renderKeranjang() {
         wadah.innerHTML =
             '<div class="text-center p-4 border rounded bg-light">' +
             '<p class="text-secondary mb-3">Keranjang belanja masih kosong.</p>' +
-            '<a href="katalog.php" class="btn btn-outline-dark btn-sm">Lihat Katalog</a>' +
+            '<a href="' + (window.MTL_BASE || '') + 'katalog.php" class="btn btn-outline-dark btn-sm">Lihat Katalog</a>' +
             '</div>';
         return;
     }
@@ -135,10 +147,10 @@ function renderKeranjang() {
 
         html +=
             '<div class="item-keranjang d-flex gap-3 p-2 border rounded mb-2 bg-light">' +
-            '<img src="' + item.gambar + '" alt="' + item.nama + '">' +
+            '<img src="' + escHtml(item.gambar) + '" alt="' + escHtml(item.nama) + '">' +
             '<div class="flex-grow-1">' +
-            '<div class="fw-bold small">' + item.nama + '</div>' +
-            '<div class="text-secondary small mb-2">' + item.satuan + ' - ' + formatRupiah(item.harga) + '</div>' +
+            '<div class="fw-bold small">' + escHtml(item.nama) + '</div>' +
+            '<div class="text-secondary small mb-2">' + escHtml(item.satuan) + ' - ' + formatRupiah(item.harga) + '</div>' +
             '<div class="d-flex justify-content-between align-items-center">' +
             '<div class="qty-box">' +
             '<button type="button" onclick="ubahQty(' + Number(item.id) + ', -1)">-</button>' +
@@ -156,21 +168,14 @@ function renderKeranjang() {
     footer.classList.remove('d-none');
 
     if (linkWa) {
-        var baseUrl = linkWa.getAttribute('href').split('?')[0];
+        var nomorWa = linkWa.getAttribute('data-wa-phone') || '';
         pesanWa += 'Total: ' + formatRupiah(totalHarga) + '\nPembayaran: Transfer Bank Manual';
-        linkWa.setAttribute('href', baseUrl + '?text=' + encodeURIComponent(pesanWa));
-    }
-}
-
-function submitAuthDemo(event, mode) {
-    event.preventDefault();
-    if (mode === 'login') tampilToast('Fitur login akan disambungkan ke database.');
-    if (mode === 'daftar') tampilToast('Fitur pendaftaran akan disambungkan ke database.');
-    if (mode === 'reset') tampilToast('Link reset password akan dikirim lewat backend.');
-
-    var modalEl = document.getElementById('modal-login');
-    if (modalEl && typeof bootstrap !== 'undefined') {
-        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        if (nomorWa) {
+            linkWa.setAttribute('href', 'https://api.whatsapp.com/send?phone=' + encodeURIComponent(nomorWa) + '&text=' + encodeURIComponent(pesanWa));
+        } else {
+            var baseUrl = linkWa.getAttribute('href').split('?')[0];
+            linkWa.setAttribute('href', baseUrl + '?text=' + encodeURIComponent(pesanWa));
+        }
     }
 }
 

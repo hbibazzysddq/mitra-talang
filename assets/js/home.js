@@ -21,7 +21,7 @@ function beliProdukHome(btn) {
 
     tambahKeKeranjang(id, nama, harga, satuan, gambar, 1);
 
-    btn.textContent = 'Ditambahkan ✓';
+    btn.textContent = 'Ditambahkan';
     setTimeout(function () {
         btn.textContent = 'BELI';
     }, 1000);
