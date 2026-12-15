@@ -1,117 +1,72 @@
 <?php
-// konfigurasi toko Mitra Talang
-$alamat = 'Tim, Sigando, Kec. Padang Panjang Timur, Kota Padang Panjang, Sumatera Barat 27122';
-$site = [
-    'brand_short' => 'MTL',
-    'brand_name' => 'Mitra Talang',
-    'tagline' => 'Beras pilihan, hasil penggilingan padi (heler), dan bubuk kopi giling segar langsung dari Mitra Talang.',
-    'email' => 'halo@mitratalang.id',
-    'whatsapp_display' => '0812-3456-7890',
-    'whatsapp_number' => '6281234567890',
-    'hours_days' => 'Setiap hari',
-    'hours_time' => '09.00–17.00 WIB',
-    'address' => $alamat,
-    'maps_embed_url' => 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&output=embed',
-    'maps_direct_url' => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat),
-];
+// Konfigurasi utama aplikasi Mitra Talang
 
-// fungsi bantu biar aman dari XSS saat tampilkan teks
-function e($teks)
-{
-    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
 }
 
-// format angka ke rupiah
-function rupiah($angka)
-{
-    return 'Rp ' . number_format((int) $angka, 0, ',', '.');
-}
+// Sesuaikan jika nama folder di htdocs berbeda
+define('BASE_URL', '/mitra-talang/');
 
-// bikin link whatsapp
-function link_wa($pesan = '')
+require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+$data_site = null;
+
+// Ambil info toko dari tabel info_toko (fallback bila kosong)
+function info_site()
 {
-    global $site;
-    $url = 'https://wa.me/' . $site['whatsapp_number'];
-    if ($pesan != '') {
-        $url .= '?text=' . rawurlencode($pesan);
+    global $data_site;
+    if ($data_site !== null) {
+        return $data_site;
     }
-    return $url;
+
+    $db = koneksi();
+    $infoToko = null;
+    $query = mysqli_query($db, 'SELECT * FROM info_toko ORDER BY id_info ASC LIMIT 1');
+    if ($query) {
+        $infoToko = mysqli_fetch_assoc($query);
+    }
+
+    $alamatDefault = 'Tim, Sigando, Kec. Padang Panjang Timur, Kota Padang Panjang, Sumatera Barat 27122';
+    $alamat = !empty($infoToko['alamat']) ? $infoToko['alamat'] : $alamatDefault;
+    $namaToko = !empty($infoToko['nama_toko']) ? $infoToko['nama_toko'] : 'Mitra Talang';
+
+    $whatsappRaw = isset($infoToko['no_whatsapp']) ? $infoToko['no_whatsapp'] : '6282287239919';
+    $whatsapp = preg_replace('/[^0-9]/', '', (string) $whatsappRaw);
+    if ($whatsapp == '') {
+        $whatsapp = '6282287239919';
+    }
+    if (substr($whatsapp, 0, 1) == '0') {
+        $whatsapp = '62' . substr($whatsapp, 1);
+    }
+
+    $mapsDirect = !empty($infoToko['link_maps'])
+        ? $infoToko['link_maps']
+        : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
+
+    $data_site = [
+        'brand_short' => 'MTL',
+        'brand_name' => $namaToko,
+        'tagline' => 'Beras pilihan, hasil penggilingan padi (heler), dan bubuk kopi giling segar langsung dari Mitra Talang.',
+        'deskripsi' => !empty($infoToko['deskripsi'])
+            ? $infoToko['deskripsi']
+            : 'Mitra Talang adalah usaha jual beli beras, penggilingan padi (heler), dan bubuk kopi giling pilihan di Sigando, Padang Panjang Timur.',
+        'email' => 'halo@mitratalang.id',
+        'whatsapp_display' => wa_display($whatsapp),
+        'whatsapp_number' => $whatsapp,
+        'hours_days' => 'Setiap hari',
+        'hours_time' => '09.00–17.00 WIB',
+        'address' => $alamat,
+        'maps_embed_url' => 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&output=embed',
+        'maps_direct_url' => $mapsDirect,
+        'nama_bank' => isset($infoToko['nama_bank']) ? $infoToko['nama_bank'] : '',
+        'no_rekening' => isset($infoToko['no_rekening']) ? $infoToko['no_rekening'] : '',
+        'atas_nama' => isset($infoToko['atas_nama']) ? $infoToko['atas_nama'] : '',
+    ];
+
+    return $data_site;
 }
 
-// data kategori sementara sebelum pakai database MySQL
-$categories = [
-    'beras' => [
-        'slug' => 'beras',
-        'name' => 'Beras',
-        'description' => 'Pilih beras Solok, Sokan, atau Kuriak dari penggilingan Mitra Talang.',
-        'image' => 'assets/img/kategori-beras.png',
-        'tampil_home' => true,
-    ],
-    'kopi' => [
-        'slug' => 'kopi',
-        'name' => 'Bubuk Kopi',
-        'description' => 'Bubuk kopi dari biji sangrai yang digiling di Mitra Talang.',
-        'image' => 'assets/img/kategori-kopi.png',
-        'tampil_home' => true,
-    ],
-];
-
-// data produk sementara sebelum disambungkan ke MySQL PDO
-$products = [
-    [
-        'id' => 7,
-        'name' => 'Beras Solok',
-        'category' => 'beras',
-        'category_label' => 'Beras',
-        'price' => 75000,
-        'unit' => '5 kg',
-        'stock' => 42,
-        'unggulan' => true,
-        'terlaris' => true,
-        'image' => 'assets/img/produk-beras-ramos.png',
-        'short_desc' => 'Beras Solok hasil gilingan Mitra Talang dalam kemasan 5 kg.',
-        'description' => 'Beras Solok tersedia dalam kemasan 5 kg untuk kebutuhan dapur sehari-hari.',
-    ],
-    [
-        'id' => 8,
-        'name' => 'Bubuk Kopi',
-        'category' => 'kopi',
-        'category_label' => 'Bubuk Kopi',
-        'price' => 45000,
-        'unit' => '250 gr',
-        'stock' => 28,
-        'unggulan' => true,
-        'terlaris' => true,
-        'image' => 'assets/img/produk-kopi-robusta.png',
-        'short_desc' => 'Bubuk kopi sangrai siap seduh dalam kemasan 250 gram.',
-        'description' => 'Biji kopi disangrai dan digiling di Mitra Talang, lalu dikemas dalam ukuran 250 gram. Bisa diseduh sebagai kopi tubruk atau kopi saring.',
-    ],
-    [
-        'id' => 9,
-        'name' => 'Beras Sokan',
-        'category' => 'beras',
-        'category_label' => 'Beras',
-        'price' => 88000,
-        'unit' => '5 kg',
-        'stock' => 19,
-        'unggulan' => false,
-        'terlaris' => true,
-        'image' => 'assets/img/kategori-beras.png',
-        'short_desc' => 'Beras Sokan tersedia dalam kemasan 5 kg.',
-        'description' => 'Beras Sokan digiling di Mitra Talang dan dikemas dalam ukuran 5 kg untuk kebutuhan rumah tangga.',
-    ],
-    [
-        'id' => 10,
-        'name' => 'Beras Kuriak',
-        'category' => 'beras',
-        'category_label' => 'Beras',
-        'price' => 335000,
-        'unit' => '25 kg',
-        'stock' => 14,
-        'unggulan' => false,
-        'terlaris' => false,
-        'image' => 'assets/img/produk-beras-ramos.png',
-        'short_desc' => 'Beras Kuriak tersedia dalam karung 25 kg.',
-        'description' => 'Beras Kuriak dari penggilingan Mitra Talang tersedia dalam karung 25 kg untuk stok dapur, warung, atau katering.',
-    ],
-];
+$site = info_site();

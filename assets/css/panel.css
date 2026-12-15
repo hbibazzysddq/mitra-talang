@@ -1,0 +1,410 @@
+/* Gaya panel Admin & Owner mengacu DESIGN.md */
+.panel-body {
+    background-color: var(--color-bg);
+}
+
+.panel-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    min-height: 64px;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+}
+
+.panel-topbar-inner {
+    width: 100%;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.panel-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.panel-brand-short {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--color-text);
+}
+
+.panel-brand-sep {
+    color: var(--color-border);
+}
+
+.panel-brand-name {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.panel-layout {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+}
+
+.panel-sidebar {
+    width: 240px;
+    flex: 0 0 240px;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.panel-nav-heading {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--color-accent);
+    padding: 0 12px;
+    margin: 0 0 12px;
+}
+
+.panel-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid transparent;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.panel-nav-link:hover {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text);
+}
+
+.panel-nav-link.active {
+    background-color: var(--color-surface-alt);
+    border-left-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.panel-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 32px;
+}
+
+.panel-heading {
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.panel-subheading {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.panel-footer {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 12px;
+    padding: 14px 24px;
+}
+
+.stat-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+    height: 100%;
+}
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-text);
+}
+
+.stat-note {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+}
+
+.stat-value.text-danger,
+.stat-value.text-warning,
+.stat-value.text-success {
+    color: inherit;
+}
+
+.stat-value.teks-danger {
+    color: var(--color-danger);
+}
+
+.stat-value.teks-warning {
+    color: var(--color-warning);
+}
+
+.stat-value.teks-success {
+    color: var(--color-success);
+}
+
+.panel-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+}
+
+.panel-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.panel-card-body {
+    padding: 20px;
+}
+
+.tabel-panel {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.tabel-panel thead th {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.tabel-panel tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.tabel-panel tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabel-panel tbody tr:hover {
+    background-color: #FCFAF7;
+}
+
+.thumb-produk {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-alt);
+}
+
+.badge-soft {
+    display: inline-block;
+    border-radius: 999px;
+    padding: .35em .7em;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.badge-soft-success {
+    background-color: rgba(47, 125, 79, .12);
+    color: var(--color-success);
+}
+
+.badge-soft-warning {
+    background-color: rgba(183, 121, 31, .12);
+    color: var(--color-warning);
+}
+
+.badge-soft-danger {
+    background-color: rgba(179, 55, 43, .12);
+    color: var(--color-danger);
+}
+
+.badge-soft-info {
+    background-color: rgba(43, 95, 138, .12);
+    color: var(--color-info);
+}
+
+.badge-soft-muted {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text-muted);
+}
+
+.panel-form .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.panel-form .form-control,
+.panel-form .form-select {
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border-color: var(--color-border);
+}
+
+.panel-form .form-text {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.panel-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 991.98px) {
+    .panel-layout {
+        flex-direction: column;
+    }
+
+    .panel-sidebar {
+        position: static;
+        width: 100%;
+        flex-basis: auto;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding: 12px 16px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .panel-nav {
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .panel-nav-heading {
+        display: none;
+    }
+
+    .panel-nav-link {
+        white-space: nowrap;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+    }
+
+    .panel-nav-link.active {
+        border-left: none;
+        border-bottom-color: var(--color-accent);
+        background-color: transparent;
+    }
+
+    .panel-main {
+        padding: 24px 16px;
+    }
+
+    .panel-topbar-inner {
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tabel-panel thead {
+        display: none;
+    }
+
+    .tabel-panel,
+    .tabel-panel tbody,
+    .tabel-panel tr,
+    .tabel-panel td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabel-panel tr {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        background-color: var(--color-surface);
+    }
+
+    .tabel-panel tbody tr:hover {
+        background-color: var(--color-surface);
+    }
+
+    .tabel-panel td {
+        border: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        text-align: right;
+    }
+
+    .tabel-panel td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--color-text-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        text-align: left;
+        flex: 0 0 auto;
+    }
+
+    .tabel-panel td[data-label=""]::before {
+        content: none;
+    }
+
+    .tabel-panel td[data-label="Aksi"] {
+        justify-content: flex-end;
+        padding-top: 10px;
+    }
+
+    .tabel-panel td[data-label="Aksi"]::before {
+        display: none;
+    }
+}
