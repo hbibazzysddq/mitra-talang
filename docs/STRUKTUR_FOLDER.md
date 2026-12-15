@@ -1,312 +1,269 @@
-# Struktur Folder Proyek Website Mitra Talang
+# Struktur Folder & Arsitektur Teknis — Mitra Talang
 
-Dokumen ini menjadi acuan struktur direktori untuk pengembangan **Sistem Informasi Penjualan Beras dan Kopi Mitra Talang Berbasis Website** oleh **Kelompok SIDDIIQ GROUP** — Program Studi D3 Manajemen Informatika, Jurusan Teknologi Informasi, Politeknik Negeri Padang (2026):
-
-1. **Habib Azizy Siddiq** — `2501092004`
-2. **Andhika Ramadhan** — `2501092001`
-3. **Matsna Zakiyatur Rosyidah** — `2501091010`
-4. **Ilfi Rahmi Afzal** — `2501092013`
-5. **Naura Dzakirah** — `2501091016`
+Dokumen ini menjadi acuan arsitektur, tata letak berkas, pemetaan **32 User Story (108 SP)**, dan skema **12 tabel basis data** proyek **Mitra Talang — SIDDIIQ GROUP** agar seluruh anggota tim memiliki pemahaman teknis yang seragam.
 
 ---
 
-## 1. Ringkasan Arsitektur
+## 1. Ringkasan Arsitektur Sistem
 
-- **Pola Aplikasi:** **PHP Native Prosedural per Peran** (`auth/`, `pelanggan/`, `admin/`, `owner/`) yang berpadu dengan halaman publik di root (`index.php`, `katalog.php`, `profil.php`).
-- **Tampilan & Database:** **HTML5, CSS3, JavaScript, Bootstrap 5.3.9 (CDN)**, dan **MySQL/MariaDB** melalui **PDO (*Prepared Statements*)**.
-- **Kompatibilitas Landing Page:** Seluruh file landing page yang sudah ter-merge (`index.php`, `katalog.php`, `profil.php`, `config/app.php`, `includes/`, `assets/`) tetap dipertahankan di posisinya agar seluruh tautan relatif (`assets/...`, `includes/...`, `config/...`) tidak rusak.
-- **Pembagian Aktor Sistem:**
-  - **Pengunjung (Publik):** Melihat beranda, katalog produk, detail produk, dan informasi toko tanpa login.
-  - **Pelanggan (`pelanggan/`):** Registrasi, login, keranjang, checkout, upload bukti transfer bank, memantau status pesanan, nomor resi & estimasi tiba JNE/J&T, konfirmasi penerimaan, serta mengajukan komplain (pengajuan retur diarahkan ke WhatsApp).
-  - **Admin (`admin/`):** Mengelola kategori, produk, dan stok; memvalidasi pembayaran; memperbarui status & mengemas pesanan; mencetak struk/invoice/riwayat belanja; memasukkan nomor resi & estimasi pengiriman manual JNE/J&T; menangani komplain & kompensasi; mencatat pemasukan/pengeluaran keuangan; serta mengelola informasi toko (`info_toko`).
-  - **Owner (`owner/`):** Memantau aktivitas usaha dan admin, mengelola data produk/harga/stok, memeriksa transaksi, memproses refund, serta melihat dan mencetak laporan penjualan & pendapatan.
+| Komponen | Implementasi Aktual |
+| :--- | :--- |
+| **Bahasa & Ekstensi DB** | PHP Native 8+ bergaya prosedural menggunakan ekstensi **`mysqli`** |
+| **Koneksi Basis Data** | `config/database.php` menyediakan fungsi `koneksi()` (`global $koneksi_db`) yang terhubung ke `db_mitra_talang` (`localhost`, user `root`, charset `utf8mb4`) |
+| **Konfigurasi Aplikasi** | `config/app.php` memulai sesi (`session_start()`), mendefinisikan `BASE_URL` (`/mitra-talang/`), dan menyediakan `info_site()` dari tabel `info_toko` |
+| **Pola Modul Panel** | Menggunakan **2 berkas inti per modul**: `index.php` (router tampilan berbasis `switch ($view)` untuk daftar, form tambah, dan form ubah) serta `proses.php` (penerima aksi `$_POST['aksi']` dan redirect via `redirect_ke()`) |
+| **Autentikasi Terpadu** | Tabel `users` menyimpan ketiga peran (`admin`, `owner`, `pelanggan`); proteksi halaman memakai `halaman_role('...')` di `includes/auth.php` |
+| **Ketentuan Fitur** | Harga jual normal tanpa fitur promo; pembayaran Transfer Bank Manual + unggah bukti (`JPG`/`PNG`/`PDF`); pengiriman kurir `JNE`/`J&T` dengan nomor resi dan estimasi manual `2–7 hari`; retur fisik melalui WhatsApp resmi `0822-8723-9919` (`https://api.whatsapp.com/send`) |
+| **Basis Data** | **12 tabel InnoDB** didefinisikan bersama data awal dalam berkas tunggal `database/mitra_talang.sql` |
 
 ---
 
-## 2. Pohon Struktur Direktori Lengkap (`mitra-talang/`)
+## 2. Pohon Struktur Direktori Lengkap
 
-Keterangan label pada pohon direktori:
-- `[sudah ada]` — File/folder yang sudah tersedia saat ini di repository.
-- `[baru]` — Folder baru yang telah dibuat beserta `.gitkeep` agar terlacak oleh Git.
-- `[rencana]` — Contoh nama file yang direncanakan untuk diisi pada tahap implementasi berikutnya (belum dibuat).
+Keterangan status berkas pada pohon direktori:
+- `[sudah ada]` — Sudah tersedia dan berjalan pada **Sprint 1**.
+- `[rencana Sprint 2]` / `[rencana Sprint 3]` — Folder sudah disiapkan (`.gitkeep`), berkas fitur dikerjakan pada sprint terkait mengikuti pola `index.php` + `proses.php`.
+- `[cadangan]` — Folder placeholder opsional yang saat ini belum memiliki User Story aktif.
 
 ```text
 mitra-talang/
-├── index.php                       # [sudah ada] Halaman beranda / landing page publik
-├── katalog.php                     # [sudah ada] Halaman katalog, pencarian & filter produk
-├── profil.php                      # [sudah ada] Halaman profil usaha, lokasi peta & kontak WA
-├── detail_produk.php               # [rencana] Halaman detail produk terpisah (opsional selain modal)
-├── README.md                       # [sudah ada] Ringkasan proyek
+├── index.php                             # [sudah ada] Beranda publik (US40001)
+├── katalog.php                           # [sudah ada] Katalog, cari kata kunci, filter kategori & harga (US40002)
+├── detail_produk.php                     # [sudah ada] Detail produk, varian, harga & status stok (US40003)
+├── profil.php                            # [sudah ada] Profil toko, peta Sigando & tombol WA retur (US40004)
+├── README.md                             # [sudah ada] Dokumentasi utama proyek
 │
-├── assets/                         # [sudah ada] Aset statis frontend (CSS, JS, gambar)
+├── config/
+│   ├── app.php                           # [sudah ada] session_start(), BASE_URL, dan helper info_site()
+│   └── database.php                      # [sudah ada] Koneksi prosedural mysqli & fungsi koneksi()
+│
+├── database/
+│   ├── .htaccess                         # [sudah ada] Proteksi akses HTTP langsung ke folder SQL
+│   └── mitra_talang.sql                  # [sudah ada] Skema 12 tabel InnoDB + akun & data awal
+│
+├── includes/
+│   ├── auth.php                          # [sudah ada] halaman_role(), cek_login(), cek_role()
+│   ├── functions.php                     # [sudah ada] e(), rupiah(), redirect_ke(), link_wa(), wa_display(), produk_foto(), kategori_gambar(), stok_info(), ringkas(), tanggal_indonesia()
+│   ├── upload.php                        # [sudah ada] upload_foto_produk() (JPG/PNG/WEBP, maks 2 MB)
+│   ├── head.php                          # [sudah ada] Tag <head> & pemuatan CSS halaman publik
+│   ├── navbar.php                        # [sudah ada] Navigasi publik, status login & tautan WA
+│   ├── footer.php                        # [sudah ada] Footer publik (alamat Sigando, WA & link cepat)
+│   ├── header_panel.php                  # [sudah ada] Header panel Admin / Owner / Pelanggan
+│   ├── sidebar_admin.php                 # [sudah ada] Sidebar navigasi menu Admin
+│   ├── sidebar_owner.php                 # [sudah ada] Sidebar navigasi menu Owner
+│   └── footer_panel.php                  # [sudah ada] Footer & penutup layout panel
+│
+├── auth/
+│   ├── login.php                         # [sudah ada] Login terpadu Admin, Owner & Pelanggan (US10001, US20002, US30001)
+│   ├── register.php                      # [sudah ada] Registrasi akun Pelanggan baru (US20001)
+│   └── logout.php                        # [sudah ada] Hapus sesi & redirect ke login/beranda
+│
+├── admin/
+│   ├── index.php                         # [sudah ada] Dashboard ringkasan Admin (metrik produk, stok & pesanan)
+│   ├── kategori/
+│   │   ├── index.php                     # [sudah ada] Daftar & form kategori (switch $view) (US10101)
+│   │   └── proses.php                    # [sudah ada] Aksi tambah, ubah & hapus kategori
+│   ├── produk/
+│   │   ├── index.php                     # [sudah ada] Daftar, form tambah & edit produk (switch $view) (US10101, US10102)
+│   │   └── proses.php                    # [sudah ada] Aksi simpan, perbarui, hapus produk & upload foto
+│   ├── stok/
+│   │   ├── index.php                     # [sudah ada] Daftar stok & peringatan habis/menipis (US10201, US10202)
+│   │   └── proses.php                    # [sudah ada] Aksi perbarui jumlah stok & stok minimum
+│   ├── pembayaran/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Daftar & preview bukti bayar pelanggan (US10301, US10302)
+│   │   └── proses.php                    # [rencana Sprint 2] Validasi Valid/Ditolak & potong stok otomatis (US10302)
+│   ├── pesanan/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Daftar, detail & cetak struk/invoice pesanan (US10401, US10501)
+│   │   ├── cetak.php                     # [rencana Sprint 2] Tampilan siap cetak struk/invoice pesanan (US10501)
+│   │   └── proses.php                    # [rencana Sprint 2] Ubah status pesanan (Diproses/Dikirim/dll.) (US10401)
+│   ├── pengiriman/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Form & daftar pengiriman kurir JNE/J&T (US10402)
+│   │   └── proses.php                    # [rencana Sprint 2] Simpan kurir, no. resi & estimasi manual 2-7 hari (US10402)
+│   ├── komplain/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 3] Daftar, notifikasi & detail komplain masuk (US10601, US10602)
+│   │   └── proses.php                    # [rencana Sprint 3] Tindak lanjut komplain & teruskan usulan refund ke Owner (US10602)
+│   └── keuangan/
+│       ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│       ├── index.php                     # [rencana Sprint 3] Buku kas pemasukan otomatis & pengeluaran operasional (US10701)
+│       └── proses.php                    # [rencana Sprint 3] Catat & ubah transaksi pengeluaran operasional (US10701)
+│
+├── pelanggan/
+│   ├── keranjang/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Daftar keranjang & validasi stok real-time (US20101, US20102)
+│   │   └── proses.php                    # [rencana Sprint 2] Tambah, ubah jumlah & hapus item keranjang
+│   ├── checkout/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Ringkasan alamat, subtotal & total Rupiah (US20101, US20102)
+│   │   └── proses.php                    # [rencana Sprint 2] Simpan pesanan & detail_pesanan ke DB
+│   ├── pembayaran/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Info rekening toko & form unggah/ulang bukti bayar (US20201, US20202)
+│   │   └── proses.php                    # [rencana Sprint 2] Simpan file bukti ke uploads/bukti_bayar/ & ajukan verifikasi
+│   ├── pesanan/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 2] Riwayat belanja & status pesanan pelanggan (US20301)
+│   │   ├── detail.php                    # [rencana Sprint 2] Detail item, kurir, no. resi & estimasi tiba (US20301)
+│   │   └── konfirmasi.php                # [rencana Sprint 2] Konfirmasi pesanan diterima & cek auto-selesai 2-7 hari (US20302)
+│   ├── komplain/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 3] Riwayat, status & form ajukan komplain (US20401, US20402)
+│   │   └── proses.php                    # [rencana Sprint 3] Simpan laporan komplain & bukti foto (US20401)
+│   └── profil/
+│       └── .gitkeep                      # [cadangan] Placeholder opsional pengaturan akun pelanggan
+│
+├── owner/
+│   ├── index.php                         # [sudah ada] Dashboard ringkasan Owner; diperluas metrik penjualan & stok di Sprint 3 (US30101)
+│   ├── transaksi/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   └── index.php                     # [rencana Sprint 3] Pengecekan data transaksi pelanggan (US30201)
+│   ├── refund/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 3] Daftar usulan & status persetujuan refund (US30202)
+│   │   └── proses.php                    # [rencana Sprint 3] Setujui/tolak refund & catat ke keuangan (US30202)
+│   ├── laporan/
+│   │   ├── .gitkeep                      # [sudah ada] Penjaga folder sebelum modul diisi
+│   │   ├── index.php                     # [rencana Sprint 3] Filter laporan transaksi per periode & cetak (US30301)
+│   │   └── cetak.php                     # [rencana Sprint 3] Tampilan cetak laporan periode Owner (US30301)
+│   ├── pengguna/
+│   │   └── .gitkeep                      # [cadangan] Placeholder opsional (saat ini tidak ada story aktif)
+│   └── produk/
+│       └── .gitkeep                      # [cadangan] Placeholder opsional (monitoring stok tampil di owner/index.php)
+│
+├── assets/
 │   ├── css/
-│   │   ├── global.css              # [sudah ada] Gaya global landing page
-│   │   ├── home.css                # [sudah ada] Gaya halaman beranda
-│   │   ├── katalog.css             # [sudah ada] Gaya halaman katalog
-│   │   ├── profil.css              # [sudah ada] Gaya halaman profil usaha
-│   │   ├── panel.css               # [rencana] Gaya dashboard & tabel panel pelanggan/admin/owner
-│   │   └── cetak.css               # [rencana] Gaya mode print (invoice, struk, riwayat, laporan)
-│   ├── js/
-│   │   ├── global.js               # [sudah ada] Skrip global landing page
-│   │   ├── home.js                 # [sudah ada] Skrip interaktif beranda
-│   │   ├── katalog.js              # [sudah ada] Skrip filter & modal katalog
-│   │   ├── profil.js               # [sudah ada] Skrip navigasi halaman profil
-│   │   └── panel.js                # [rencana] Skrip kalkulasi real-time, preview upload, konfirmasi
-│   └── img/
-│       ├── banner-profil-mtl.png   # [sudah ada] Banner halaman profil
-│       ├── hero-mitra-talang.png   # [sudah ada] Gambar hero beranda
-│       ├── kategori-beras.png      # [sudah ada] Gambar kategori beras
-│       ├── kategori-kopi.png       # [sudah ada] Gambar kategori kopi
-│       ├── produk-beras-ramos.png  # [sudah ada] Gambar contoh produk beras
-│       └── produk-kopi-robusta.png # [sudah ada] Gambar contoh produk kopi
+│   │   ├── global.css                    # [sudah ada] Tema warna, tipografi, tombol & navbar/footer
+│   │   ├── home.css                      # [sudah ada] Gaya halaman beranda (index.php)
+│   │   ├── katalog.css                   # [sudah ada] Gaya katalog & detail produk
+│   │   ├── profil.css                    # [sudah ada] Gaya halaman profil toko & peta
+│   │   ├── auth.css                      # [sudah ada] Gaya halaman login & registrasi
+│   │   ├── panel.css                     # [sudah ada] Gaya layout panel Admin, Owner & Pelanggan
+│   │   └── cetak.css                     # [rencana Sprint 2] Gaya print struk/invoice & laporan
+│   ├── img/
+│   │   ├── hero-mitra-talang.png         # [sudah ada] Gambar utama hero beranda
+│   │   ├── banner-profil-mtl.png         # [sudah ada] Banner halaman profil toko
+│   │   ├── kategori-beras.png            # [sudah ada] Ilustrasi kategori Beras
+│   │   ├── kategori-kopi.png             # [sudah ada] Ilustrasi kategori Kopi
+│   │   ├── produk-beras-ramos.png        # [sudah ada] Gambar bawaan produk Beras Ramos
+│   │   └── produk-kopi-robusta.png       # [sudah ada] Gambar bawaan produk Kopi Robusta
+│   └── js/
+│       ├── global.js                     # [sudah ada] Toggle navbar & handler tautan WhatsApp
+│       ├── home.js                       # [sudah ada] Interaksi halaman beranda
+│       ├── katalog.js                    # [sudah ada] Interaksi filter & galeri/stok katalog
+│       ├── profil.js                     # [sudah ada] Interaksi halaman profil toko
+│       └── auth.js                       # [sudah ada] Validasi ringan form login/registrasi
 │
-├── config/                         # [sudah ada] Konfigurasi aplikasi & koneksi database
-│   ├── app.php                     # [sudah ada] Konfigurasi toko, helper awal & BASE_URL
-│   └── database.php                # [rencana] Koneksi PDO ke MySQL/MariaDB
+├── uploads/
+│   ├── .htaccess                         # [sudah ada] Mencegah eksekusi skrip PHP di folder unggahan
+│   ├── produk/                           # [sudah ada] Foto produk unggahan Admin (.gitkeep)
+│   ├── bukti_bayar/                      # [sudah ada] Bukti transfer unggahan Pelanggan (.gitkeep)
+│   └── bukti_komplain/                   # [sudah ada] Foto bukti komplain Pelanggan (.gitkeep)
 │
-├── database/                       # [baru] Skema SQL & seeder basis data
-│   ├── .gitkeep
-│   ├── mitra_talang.sql            # [rencana] DDL 13 tabel sesuai Physical Design (tanpa banner_promo)
-│   └── seeder.sql                  # [rencana] Data awal akun admin/owner, kategori, produk, info toko
-│
-├── includes/                       # [sudah ada] Komponen UI bersama & helper PHP
-│   ├── head.php                    # [sudah ada] Tag <head> & pemuatan Bootstrap 5.3.9 CDN
-│   ├── navbar.php                  # [sudah ada] Navbar publik, modal keranjang & login
-│   ├── footer.php                  # [sudah ada] Footer publik & skrip JS Bootstrap
-│   ├── auth.php                    # [rencana] Session guard & RBAC (pelanggan, admin, owner)
-│   ├── csrf.php                    # [rencana] Generate & validasi token CSRF pada form POST
-│   ├── functions.php               # [rencana] Helper rupiah, sanitasi XSS, auto-selesai berdasar estimasi hari
-│   ├── upload.php                  # [rencana] Helper upload & validasi JPG/PNG/PDF
-│   ├── header_panel.php            # [rencana] Header HTML bersama halaman panel
-│   ├── sidebar_admin.php           # [rencana] Navigasi sidebar panel Admin
-│   ├── sidebar_owner.php           # [rencana] Navigasi sidebar panel Owner
-│   └── footer_panel.php            # [rencana] Footer & penutup script halaman panel
-│
-├── auth/                           # [baru] Otentikasi multi-peran (Pelanggan, Admin, Owner)
-│   ├── .gitkeep
-│   ├── login.php                   # [rencana] Form & proses login dengan redirect sesuai role
-│   ├── register.php                # [rencana] Form & proses registrasi pelanggan (hash bcrypt)
-│   └── logout.php                  # [rencana] Penghapusan session & redirect ke login/beranda
-│
-├── pelanggan/                      # [baru] Modul khusus Pelanggan (wajib login role: pelanggan)
-│   ├── keranjang/                  # [baru] Kelola keranjang belanja
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar item keranjang & hitung subtotal otomatis
-│   │   ├── tambah.php              # [rencana] Tambah produk ke keranjang & cek stok
-│   │   ├── ubah.php                # [rencana] Ubah jumlah pembelian (validasi stok tersedia)
-│   │   └── hapus.php               # [rencana] Hapus item dari keranjang
-│   ├── checkout/                   # [baru] Proses pemesanan
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Form alamat pengiriman & ringkasan total harga
-│   │   └── proses.php              # [rencana] Simpan pesanan (status: Menunggu Pembayaran)
-│   ├── pembayaran/                 # [baru] Pembayaran transfer bank manual
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Info rekening tujuan transfer & status bayar
-│   │   └── upload.php              # [rencana] Unggah bukti bayar (status: Menunggu Verifikasi)
-│   ├── pesanan/                    # [baru] Riwayat belanja & info pengiriman
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar riwayat pesanan milik pelanggan
-│   │   ├── detail.php              # [rencana] Rincian item, kurir, no. resi JNE/J&T & estimasi tiba
-│   │   └── konfirmasi.php          # [rencana] Konfirmasi pesanan diterima (status: Selesai)
-│   ├── komplain/                   # [baru] Pengajuan komplain pesanan
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Riwayat komplain & informasi kompensasi/solusi
-│   │   └── tambah.php              # [rencana] Form alasan komplain & upload bukti
-│   └── profil/                     # [baru] Data diri pelanggan
-│       ├── .gitkeep
-│       ├── index.php               # [rencana] Ringkasan akun & alamat pengiriman pelanggan
-│       └── edit.php                # [rencana] Ubah nama, email, no. HP/WA & alamat
-│
-├── admin/                          # [baru] Panel operasional Admin (wajib login role: admin)
-│   ├── index.php                   # [rencana] Dashboard Admin (ringkasan stok, pesanan, pembayaran)
-│   ├── kategori/                   # [baru] CRUD kategori produk
-│   │   ├── .gitkeep
-│   │   └── index.php               # [rencana] Daftar, tambah, edit & hapus kategori
-│   ├── produk/                     # [baru] CRUD produk beras & kopi
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar produk & filter kategori
-│   │   ├── tambah.php              # [rencana] Tambah produk baru + upload foto + penanda unggulan
-│   │   ├── edit.php                # [rencana] Ubah data & foto produk
-│   │   └── hapus.php               # [rencana] Hapus produk dengan validasi relasi
-│   ├── stok/                       # [baru] Pengelolaan persediaan produk
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar stok, tanggal_update & peringatan stok habis
-│   │   └── update.php              # [rencana] Pembaruan jumlah stok produk
-│   ├── pembayaran/                 # [baru] Validasi bukti pembayaran pelanggan
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar pembayaran masuk (Menunggu Verifikasi)
-│   │   └── validasi.php            # [rencana] Preview bukti bayar, set Valid/Ditolak & potong stok
-│   ├── pesanan/                    # [baru] Pemrosesan pesanan & cetak dokumen
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar pesanan & filter status
-│   │   ├── detail.php              # [rencana] Rincian pesanan, ubah status & pengemasan
-│   │   ├── cetak_invoice.php       # [rencana] Cetak struk/invoice siap print
-│   │   └── cetak_riwayat.php       # [rencana] Cetak riwayat belanja pelanggan
-│   ├── pengiriman/                 # [baru] Input manual kurir, nomor resi & estimasi hari
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar pesanan siap kirim / sudah dikirim
-│   │   └── update.php              # [rencana] Pilih kurir JNE/J&T, input no. resi & estimasi hari manual
-│   ├── komplain/                   # [baru] Tindak lanjut komplain & kompensasi
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar komplain pelanggan
-│   │   └── tindak_lanjut.php       # [rencana] Beri kompensasi, tolak, atau teruskan refund ke Owner
-│   ├── keuangan/                   # [baru] Pencatatan pemasukan & pengeluaran operasional
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Rekap kas masuk (valid) & kas keluar
-│   │   └── pengeluaran.php         # [rencana] Tambah/kelola catatan pengeluaran operasional
-│   └── konten/                     # [baru] Kelola informasi toko
-│       ├── .gitkeep
-│       └── info_toko.php           # [rencana] Kelola profil, alamat, peta & nomor WA toko
-│
-├── owner/                          # [baru] Panel pemantauan Owner (wajib login role: owner)
-│   ├── index.php                   # [rencana] Dashboard Owner (omzet, produk terlaris, stok, admin)
-│   ├── produk/                     # [baru] Pantau & kelola produk, harga, foto & stok
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar produk & status stok terkini
-│   │   └── kelola.php              # [rencana] Tambah/ubah/hapus produk, harga & stok
-│   ├── transaksi/                  # [baru] Pengecekan seluruh transaksi
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar & filter riwayat transaksi penjualan
-│   │   └── detail.php              # [rencana] Rincian pesanan, pembayaran, pengiriman & komplain
-│   ├── refund/                     # [baru] Pemeriksaan & pemrosesan refund
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Daftar pengajuan refund dari komplain/transaksi
-│   │   └── proses.php              # [rencana] Validasi nominal refund & catat ke keuangan
-│   ├── laporan/                    # [baru] Laporan penjualan & pendapatan
-│   │   ├── .gitkeep
-│   │   ├── index.php               # [rencana] Filter periode (penjualan, stok, produk terjual, omzet)
-│   │   └── cetak.php               # [rencana] Halaman cetak laporan transaksi siap print
-│   └── pengguna/                   # [baru] Pemantauan akun & aktivitas admin
-│       ├── .gitkeep
-│       └── index.php               # [rencana] Daftar akun pengelola & log aktivitas admin
-│
-├── uploads/                        # [baru] Penyimpanan berkas unggahan pengguna & admin
-│   ├── .htaccess                   # [rencana] Blokir eksekusi skrip PHP di folder uploads
-│   ├── produk/                     # [baru] Foto produk beras & kopi
-│   │   └── .gitkeep
-│   ├── bukti_bayar/                # [baru] Bukti transfer bank pelanggan (JPG/PNG/PDF)
-│   │   └── .gitkeep
-│   └── bukti_komplain/             # [baru] Foto/lampiran bukti komplain pelanggan
-│       └── .gitkeep
-│
-└── docs/                           # [sudah ada] Dokumentasi internal tim
-    ├── PEMBAGIAN_TUGAS_LANDING_PAGE.md  # [sudah ada] Pembagian tugas & QA landing page
-    └── STRUKTUR_FOLDER.md               # [sudah ada] Panduan struktur folder proyek (dokumen ini)
+└── docs/
+    ├── STRUKTUR_FOLDER.md                # [sudah ada] Dokumentasi arsitektur & pemetaan file (berkas ini)
+    ├── Backlog_Mitra_Talang.xlsx         # [sudah ada] Backlog resmi 32 User Story (108 SP)
+    ├── Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx # [sudah ada] Pembagian kerja 5 orang untuk Sprint 1–3
+    ├── MitraTalang_UseCasepp.eap         # [sudah ada] Model Use Case Diagram & papan Kanban Scrum (32 User Story / 108 SP)
+    └── PEMBAGIAN_TUGAS_LANDING_PAGE.md   # [sudah ada] Panduan QA & alur kerja Landing Page Sprint 1
 ```
 
-> **Catatan:** Folder `outputs/` yang ada di lokal bersifat dokumen kerja/artefak sementara dan tidak termasuk bagian dari struktur aplikasi web maupun repository produksi.
+---
+
+## 3. Rincian Folder & Pemetaan 32 User Story (108 SP)
+
+Seluruh User Story pada `docs/Backlog_Mitra_Talang.xlsx` terpetakan secara langsung ke modul proyek sebagai berikut:
+
+### A. Sprint 1 — Fondasi, Landing Page, Auth & Katalog Admin (12 Story — 35 SP, Selesai di Kode)
+
+| ID Story | Judul Fitur | Aktor | PJ | SP | Letak File |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| `US40001` | Beranda Publik Mitra Talang | Pengunjung | Naura | 3 | `index.php` |
+| `US40002` | Katalog, Cari & Filter Produk | Pengunjung | Naura | 5 | `katalog.php` |
+| `US40003` | Detail Produk, Varian & Stok | Pengunjung | Naura | 2 | `detail_produk.php` |
+| `US40004` | Info Toko, Peta Sigando & WA Retur | Pengunjung | Naura | 2 | `profil.php`, `includes/footer.php` |
+| `US10001` | Login/Logout Admin | Admin | Andhika | 2 | `auth/login.php`, `auth/logout.php` |
+| `US20001` | Registrasi Pelanggan | Pelanggan | Andhika | 3 | `auth/register.php` |
+| `US20002` | Login/Logout Pelanggan | Pelanggan | Andhika | 2 | `auth/login.php`, `auth/logout.php` |
+| `US30001` | Login/Logout Owner | Owner | Andhika | 2 | `auth/login.php`, `auth/logout.php` |
+| `US10101` | Tambah & Lihat Kategori/Produk + Fondasi DB | Admin | Habib | 5 | `database/mitra_talang.sql`, `admin/kategori/*`, `admin/produk/*` |
+| `US10102` | Ubah & Hapus Produk | Admin | Habib | 4 | `admin/produk/index.php`, `admin/produk/proses.php` |
+| `US10201` | Perbarui Jumlah Stok | Admin | Habib | 3 | `admin/stok/index.php`, `admin/stok/proses.php` |
+| `US10202` | Peringatan Stok Habis & Menipis | Admin | Habib | 2 | `admin/index.php`, `admin/stok/index.php` |
+
+> **Catatan Sprint 1:** Matsna menyiapkan kerangka `config/` dan `assets/` pada tahap awal Landing Page. `admin/index.php` dan `owner/index.php` juga sudah dibangun sebagai fondasi panel.
+
+### B. Sprint 2 — Keranjang, Checkout, Pembayaran, Pesanan & Pengiriman (11 Story — 39 SP, Aktif Berikutnya)
+
+| ID Story | Judul Fitur | Aktor | PJ | SP | Letak Folder / File Target |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| `US20101` | Keranjang, Cek Stok Real-Time & Checkout | Pelanggan | Habib | 5 | `pelanggan/keranjang/*`, `pelanggan/checkout/*` |
+| `US20102` | Hitung Subtotal & Total Rupiah Otomatis | Pelanggan | Habib | 3 | `pelanggan/keranjang/*`, `pelanggan/checkout/*`, `includes/functions.php` |
+| `US10301` | Daftar & Preview Bukti Bayar | Admin | Habib | 3 | `admin/pembayaran/index.php` |
+| `US10302` | Validasi Bayar & Potong Stok Otomatis | Admin | Habib | 5 | `admin/pembayaran/proses.php` |
+| `US20302` | Konfirmasi Terima & Auto-Selesai 2–7 Hari | Pelanggan | Habib | 3 | `pelanggan/pesanan/konfirmasi.php`, `includes/functions.php` |
+| `US20201` | Lihat Rekening & Unggah Bukti Transfer | Pelanggan | Matsna | 4 | `pelanggan/pembayaran/*`, `uploads/bukti_bayar/` |
+| `US20202` | Unggah Ulang Bukti Ditolak | Pelanggan | Matsna | 3 | `pelanggan/pembayaran/*` |
+| `US10401` | Daftar & Update Status Pesanan | Admin | Naura | 3 | `admin/pesanan/index.php`, `admin/pesanan/proses.php` |
+| `US10501` | Cetak Struk/Invoice & Riwayat Belanja | Admin | Naura | 4 | `admin/pesanan/cetak.php`, `assets/css/cetak.css` |
+| `US10402` | Input Kurir JNE/J&T, No. Resi & Estimasi 2–7 Hari | Admin | Ilfi | 3 | `admin/pengiriman/*` |
+| `US20301` | Riwayat Belanja, Status, Kurir, Resi & Estimasi | Pelanggan | Andhika | 3 | `pelanggan/pesanan/index.php`, `pelanggan/pesanan/detail.php` |
+
+### C. Sprint 3 — Komplain, Refund, Pembukuan Keuangan & Laporan Owner (9 Story — 34 SP, Rencana)
+
+| ID Story | Judul Fitur | Aktor | PJ | SP | Letak Folder / File Target |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| `US20401` | Ajukan Komplain | Pelanggan | Ilfi | 3 | `pelanggan/komplain/*`, `uploads/bukti_komplain/` |
+| `US20402` | Lihat Status & Kompensasi | Pelanggan | Ilfi | 3 | `pelanggan/komplain/index.php` |
+| `US10601` | Daftar, Notifikasi & Detail Komplain Admin | Admin | Ilfi | 3 | `admin/komplain/index.php` |
+| `US10602` | Tindak Lanjut Komplain & Teruskan Refund | Admin | Ilfi | 5 | `admin/komplain/proses.php` |
+| `US30201` | Cek Data Transaksi Owner | Owner | Habib | 3 | `owner/transaksi/index.php` |
+| `US30202` | Proses Persetujuan Refund ke Keuangan | Owner | Habib | 3 | `owner/refund/*` |
+| `US30101` | Dashboard Owner (Penjualan, Produk & Stok) | Owner | Naura | 5 | `owner/index.php` |
+| `US30301` | Laporan Transaksi per Periode & Cetak | Owner | Matsna | 5 | `owner/laporan/*`, `assets/css/cetak.css` |
+| `US10701` | Pembukuan Keuangan (Masuk Otomatis & Keluar) | Admin | Andhika | 4 | `admin/keuangan/*` |
 
 ---
 
-## 3. Rincian Folder, Rencana File & Pemetaan Fitur (Use Case & FR)
+## 4. Pemetaan 12 Tabel Basis Data (`database/mitra_talang.sql`)
 
-### A. Halaman Publik (Root) & Fondasi Bersama (`config/`, `database/`, `includes/`)
+Basis data **`db_mitra_talang`** terdiri dari **12 tabel InnoDB** dengan relasi sebagai berikut:
 
-| Folder / File | Status | Rencana File & Fungsi Utama | Pemetaan Use Case & FR |
-| :--- | :---: | :--- | :--- |
-| **Root Publik** | Sudah ada | `index.php` (beranda, kategori, produk unggulan), `katalog.php` (daftar, pencarian, filter kategori, modal detail), `profil.php` (info toko, alamat, peta, tautan WA retur/konsultasi), serta rencana `detail_produk.php` (opsional jika detail produk dibuat halaman penuh). | `UC-03`, `FR-03`, `FR-04`, `FR-05` |
-| `config/` | Sudah ada | `app.php` (pengaturan toko, konstanta path/URL, helper tampilan) dan rencana `database.php` (koneksi PDO ke MySQL/MariaDB dengan mode exception & prepared statements). | Fondasi Sistem (`NFR.2`, `NFR.3`) |
-| `database/` | Baru | Rencana `mitra_talang.sql` (skema 13 tabel relasional sesuai Physical Design, tanpa `banner_promo`) dan `seeder.sql` (data awal akun `admin`/`owner`, kategori beras & kopi, data produk awal, serta `info_toko`). | Fondasi Data (Bab 3.2 & 4.1) |
-| `includes/` | Sudah ada | `head.php`, `navbar.php`, `footer.php` (sudah ada). Rencana: `auth.php` (session & proteksi RBAC per role `pelanggan`/`admin`/`owner`), `csrf.php` (token CSRF), `functions.php` (format `rupiah()`, sanitasi `e()`, hitung auto-selesai berdasar `tanggal_kirim` + `estimasi_hari` manual dari Admin), `upload.php` (validasi ekstensi/MIME `JPG`/`PNG`/`PDF` & ukuran file), serta `header_panel.php`, `sidebar_admin.php`, `sidebar_owner.php`, `footer_panel.php`. | `UC-01`, `FR-02`, `FR-17`, `NFR.2` |
-
-### B. Otentikasi (`auth/`)
-
-| Folder | Rencana File & Fungsi | Pemetaan Use Case & FR |
-| :--- | :--- | :--- |
-| `auth/` | `login.php` — Autentikasi username/email dan password untuk Pelanggan, Admin, dan Owner lalu redirect otomatis sesuai role (`pelanggan` → beranda/katalog, `admin` → `admin/index.php`, `owner` → `owner/index.php`).<br>`register.php` — Registrasi akun pelanggan (nama lengkap, email unik, no. HP/WA, password minimal 8 karakter & konfirmasi password, simpan hash `bcrypt`).<br>`logout.php` — Hapus session aktif dengan aman. | `UC-01`, `UC-02`, `FR-01`, `FR-02`, `NFR.2` |
-
-### C. Modul Pelanggan (`pelanggan/`) — Wajib Login Role `pelanggan`
-
-| Subfolder | Rencana File & Fungsi Utama | Pemetaan Use Case & FR |
-| :--- | :--- | :--- |
-| `pelanggan/keranjang/` | `index.php`, `tambah.php`, `ubah.php`, `hapus.php` — Memilih produk, mengatur jumlah beli, memvalidasi stok tersedia, dan menghitung subtotal & total harga real-time dalam format Rupiah. | `FR-08`, `FR-09` |
-| `pelanggan/checkout/` | `index.php`, `proses.php` — Validasi ulang ketersediaan stok (tolak jika jumlah melebihi stok), pengisian alamat tujuan pengiriman, pembuatan record pesanan dengan status awal `Menunggu Pembayaran`. | `UC-04`, `FR-08`, `FR-09` |
-| `pelanggan/pembayaran/` | `index.php`, `upload.php` — Menampilkan nomor rekening tujuan transfer bank, formulir unggah bukti pembayaran (JPG/PNG/PDF) dengan status awal `Menunggu Verifikasi`, dan alur unggah ulang jika pembayaran berstatus `Ditolak`. | `UC-04`, `FR-10`, `FR-11` |
-| `pelanggan/pesanan/` | `index.php`, `detail.php`, `konfirmasi.php` — Menampilkan daftar riwayat belanja milik pelanggan yang sedang login, status pesanan, status pembayaran, nama kurir (`JNE`/`J&T`), nomor resi, tanggal kirim, perkiraan estimasi tiba dari Admin, serta tombol konfirmasi pesanan diterima (atau status `Selesai` otomatis setelah melewati perkiraan estimasi hari yang diinput Admin). | `UC-05`, `UC-06`, `FR-16`, `FR-17` |
-| `pelanggan/komplain/` | `index.php`, `tambah.php` — Pengajuan komplain pesanan (alasan wajib diisi + unggah bukti) yang mengirim notifikasi ke Admin, serta tampilan tindak lanjut kompensasi. Pengajuan **retur** tetap diarahkan ke WhatsApp Mitra Talang di luar website. | `UC-06`, `FR-05`, `FR-18`, `FR-19` |
-| `pelanggan/profil/` | `index.php`, `edit.php` — Pengelolaan data nama, email, nomor HP/WhatsApp, dan alamat pengiriman pelanggan. | `UC-02`, `UC-04` |
-
-### D. Panel Admin (`admin/`) — Wajib Login Role `admin`
-
-| Subfolder / File | Rencana File & Fungsi Utama | Pemetaan Use Case & FR |
-| :--- | :--- | :--- |
-| `admin/` (root panel) | `index.php` — Dashboard ringkasan pesanan baru, pembayaran menunggu verifikasi, notifikasi komplain, dan produk stok habis/menipis. | Ringkasan Operasional Admin |
-| `admin/kategori/` | `index.php` — Operasi CRUD kategori produk (mis. Beras, Bubuk Kopi). | `FR-06` |
-| `admin/produk/` | `index.php`, `tambah.php`, `edit.php`, `hapus.php` — Operasi CRUD data produk (kategori, nama, jenis, deskripsi, harga tidak boleh negatif/kosong, unggah foto ke `uploads/produk/`, dan penanda produk unggulan). | `UC-07`, `FR-06` |
-| `admin/stok/` | `index.php`, `update.php` — Pembaruan jumlah stok (tidak boleh negatif), pencatatan `tanggal_update`, dan peringatan stok habis apabila jumlah bernilai `0`. | `UC-07`, `FR-07` |
-| `admin/pembayaran/` | `index.php`, `validasi.php` — Daftar pembayaran berstatus `Menunggu Verifikasi`, preview bukti transfer, penetapan status `Valid` atau `Ditolak`, pengurangan stok otomatis saat `Valid`, perubahan status pesanan menjadi `Diproses`, serta pencatatan pemasukan ke keuangan. | `UC-08`, `FR-11`, `FR-12`, `FR-21` |
-| `admin/pesanan/` | `index.php`, `detail.php`, `cetak_invoice.php`, `cetak_riwayat.php` — Pengelolaan daftar pesanan, pembaruan status (`Menunggu Pembayaran`, `Diproses`, `Dikirim`, `Selesai`, `Dibatalkan`), penyiapan/pengemasan barang, cetak struk/invoice, serta cetak riwayat belanja pelanggan. | `UC-09`, `FR-13`, `FR-14` |
-| `admin/pengiriman/` | `index.php`, `update.php` — Pemilihan jasa pengiriman (`JNE` atau `J&T`), input manual nomor resi dan perkiraan estimasi waktu pengiriman (dalam hari) tanpa integrasi API kurir, pencatatan `tanggal_kirim`, serta pembaruan status pesanan menjadi `Dikirim`. | `UC-09`, `UC-13`, `FR-15` |
-| `admin/komplain/` | `index.php`, `tindak_lanjut.php` — Memeriksa daftar komplain dan bukti pelanggan, menetapkan kompensasi/solusi, menolak komplain dengan penjelasan, atau meneruskan pengajuan refund ke Owner. | `UC-10`, `FR-19` |
-| `admin/keuangan/` | `index.php`, `pengeluaran.php` — Menampilkan pemasukan otomatis dari transaksi valid serta pencatatan pengeluaran operasional (jenis, keterangan, nominal, tanggal). | `UC-11`, `FR-21` |
-| `admin/konten/` | `info_toko.php` — Mengelola data `info_toko` (nama toko, alamat, peta lokasi, nomor WhatsApp, pesan awal, tentang kami) agar informasi toko pada landing page dinamis dari database. | `FR-05` |
-
-### E. Panel Owner (`owner/`) — Wajib Login Role `owner`
-
-| Subfolder / File | Rencana File & Fungsi Utama | Pemetaan Use Case & FR |
-| :--- | :--- | :--- |
-| `owner/` (root panel) | `index.php` — Dashboard Owner: ringkasan total penjualan, statistik produk paling banyak terjual, kondisi stok, pendapatan, dan ringkasan aktivitas admin. | `FR-22`, `FR-24` |
-| `owner/produk/` | `index.php`, `kelola.php` — Pemantauan dan pengelolaan data produk, harga, foto, dan stok sesuai hak akses Owner pada Batasan Masalah. | `FR-06`, `FR-07`, `FR-22` |
-| `owner/transaksi/` | `index.php`, `detail.php` — Pemeriksaan seluruh transaksi penjualan, status pembayaran, dan riwayat pengiriman. | `UC-12`, `FR-22` |
-| `owner/refund/` | `index.php`, `proses.php` — Pemeriksaan transaksi yang diajukan pengembalian dana, pemrosesan refund sesuai kebijakan mitra, dan pencatatan nominal refund ke tabel `keuangan`. | `UC-12`, `FR-20` |
-| `owner/laporan/` | `index.php`, `cetak.php` — Pembuatan laporan berdasarkan periode waktu (total penjualan, riwayat transaksi, produk terjual, jumlah stok, pendapatan) beserta fitur cetak laporan. | `UC-12`, `FR-23`, `FR-24` |
-| `owner/pengguna/` | `index.php` — Pemantauan akun pengelola dan aktivitas admin pada sistem. | `FR-22` |
-
-### F. Penyimpanan Berkas (`uploads/`), Aset (`assets/`), dan Dokumentasi (`docs/`)
-
-| Folder | Subfolder / Isi | Fungsi |
-| :--- | :--- | :--- |
-| `uploads/` | `produk/`<br>`bukti_bayar/`<br>`bukti_komplain/` | Menyimpan file foto produk, berkas bukti transfer bank (JPG/PNG/PDF), dan bukti lampiran komplain pelanggan. |
-| `assets/` | `css/`, `js/`, `img/` | Aset tampilan statis frontend (`global.*`, `home.*`, `katalog.*`, `profil.*`) serta rencana file `panel.css`, `cetak.css`, dan `panel.js`. |
-| `docs/` | `PEMBAGIAN_TUGAS_LANDING_PAGE.md`, `STRUKTUR_FOLDER.md` | Dokumentasi pembagian tugas landing page dan panduan arsitektur folder proyek. |
-
----
-
-## 4. Pemetaan 13 Tabel Basis Data ke Folder
-
-Pemetaan di bawah mengacu pada 13 tabel relasional dari **Logical Design** (Bab 3.2.2) dan **Physical Design** (Bab 3.2.3) *(tabel `banner_promo` / fitur promo & diskon ditiadakan)*:
-
-| No. | Nama Tabel | Folder Pengelola Utama | Folder Pembaca / Terkait |
+| No | Nama Tabel | Fungsi Utama | Relasi / Modul Terkait |
 | :---: | :--- | :--- | :--- |
-| 1 | `kategori` | `admin/kategori/` | Root (`katalog.php`), `admin/produk/` |
-| 2 | `produk` | `admin/produk/`, `owner/produk/` | Root (`index.php`, `katalog.php`), `pelanggan/keranjang/` |
-| 3 | `stok` | `admin/stok/`, `owner/produk/` | `pelanggan/checkout/`, `admin/pembayaran/` *(potong otomatis)*, `owner/laporan/` |
-| 4 | `pelanggan` | `auth/`, `pelanggan/profil/` | `pelanggan/checkout/`, `admin/pesanan/` |
-| 5 | `pengguna` | `auth/`, `owner/pengguna/` | `admin/pembayaran/`, `admin/komplain/`, `admin/keuangan/`, `owner/refund/` |
-| 6 | `pesanan` | `pelanggan/checkout/`, `admin/pesanan/` | `pelanggan/pesanan/`, `owner/transaksi/`, `owner/laporan/` |
-| 7 | `detail_pesanan` | `pelanggan/checkout/` | `pelanggan/pesanan/`, `admin/pesanan/`, `owner/laporan/` |
-| 8 | `pembayaran` | `pelanggan/pembayaran/`, `admin/pembayaran/` | `admin/keuangan/`, `owner/transaksi/` |
-| 9 | `pengiriman` | `admin/pengiriman/` | `pelanggan/pesanan/`, `admin/pesanan/` |
-| 10 | `komplain` | `pelanggan/komplain/`, `admin/komplain/` | `owner/transaksi/`, `owner/refund/` |
-| 11 | `kompensasi` | `admin/komplain/`, `owner/refund/` | `pelanggan/komplain/`, `admin/keuangan/` |
-| 12 | `keuangan` | `admin/keuangan/`, `owner/refund/` | `admin/pembayaran/`, `owner/laporan/` |
-| 13 | `info_toko` | `admin/konten/` | Root (`index.php`, `profil.php`), `includes/footer.php` |
-
-> **Catatan Harmonisasi Skema Saat Implementasi `database/mitra_talang.sql`:**
-> Pada **Physical Design** (Bab 3.2.3), tabel `pelanggan` baru memuat `id_pelanggan`, `nama`, `no_hp`, dan `alamat`, sedangkan kebutuhan fungsional `FR-01` & `UC-02` mensyaratkan login pelanggan memakai `email` (unik) dan `password` (hash `bcrypt`), dan Kamus Data (Bab 4.1.2) turut mencantumkan kolom `email`. Pastikan saat menulis `database/mitra_talang.sql`, kolom `email` (`UNIQUE`) dan `password` ditambahkan pada tabel `pelanggan` (atau hubungkan ke tabel akun terpadu) agar alur registrasi & login pelanggan berjalan penuh.
+| 1 | `users` | Data seluruh akun pengguna (`role`: `admin`, `owner`, `pelanggan`) beserta nama, email, hash password, no. HP & alamat | `auth/*`, `pesanan`, `komplain` |
+| 2 | `kategori` | Pengelompokan produk pertanian (`Beras`, `Kopi`, dll.) | `admin/kategori/*`, `katalog.php`, `produk.id_kategori` |
+| 3 | `produk` | Data produk: nama, varian/kemasan, harga normal Rupiah, deskripsi, nama file foto, status unggulan | `admin/produk/*`, `index.php`, `katalog.php`, `detail_produk.php` |
+| 4 | `stok` | Jumlah stok tersedia (`jumlah`) dan batas peringatan (`stok_minimum`) per produk | `admin/stok/*`, `admin/pembayaran/*` (terpotong otomatis), `stok.id_produk` |
+| 5 | `pesanan` | Header transaksi pesanan pelanggan, kode pesanan, tanggal, alamat kirim, total Rupiah & status pesanan | `pelanggan/checkout/*`, `admin/pesanan/*`, `pelanggan/pesanan/*` |
+| 6 | `detail_pesanan` | Rincian item produk, harga satuan saat checkout, kuantitas & subtotal per pesanan | `pelanggan/checkout/*`, `admin/pesanan/cetak.php` |
+| 7 | `pembayaran` | Catatan transfer manual, path file bukti bayar (`uploads/bukti_bayar/`), status verifikasi (`Valid` / `Ditolak`) & catatan Admin | `pelanggan/pembayaran/*`, `admin/pembayaran/*` |
+| 8 | `pengiriman` | Data kurir (`JNE`/`J&T`), `no_resi`, `tanggal_kirim`, serta `estimasi_hari` manual (`2–7` hari) untuk hitung auto-selesai | `admin/pengiriman/*`, `pelanggan/pesanan/*` |
+| 9 | `komplain` | Laporan kendala pelanggan, deskripsi keluhan, path foto bukti (`uploads/bukti_komplain/`) & status penanganan | `pelanggan/komplain/*`, `admin/komplain/*` |
+| 10 | `kompensasi` | Penanganan komplain berupa tawaran kompensasi atau pengajuan refund yang diteruskan Admin untuk disetujui Owner | `admin/komplain/*`, `owner/refund/*`, `pelanggan/komplain/*` |
+| 11 | `keuangan` | Buku kas pemasukan (tercatat otomatis dari pembayaran valid) serta pengeluaran operasional dan refund | `admin/keuangan/*`, `owner/refund/*`, `owner/laporan/*` |
+| 12 | `info_toko` | Identitas toko, alamat Sigando, nomor WhatsApp (`6282287239919`), serta informasi rekening `Bank Nagari` | `config/app.php` (`info_site()`), `profil.php`, `pelanggan/pembayaran/*` |
 
 ---
 
-## 5. Konvensi Teknis & Catatan Implementasi Tim
+## 5. Konvensi Teknis & Aturan Branch Tim
 
-1. **Pemanggilan File & Path Aset yang Aman dari Subfolder (`__DIR__` dan `BASE_URL`):**
-   - Seluruh halaman di dalam `auth/`, `pelanggan/*`, `admin/*`, dan `owner/*` berada 1–2 tingkat lebih dalam dari root. Gunakan `__DIR__` untuk `require_once`, misalnya:
-     ```php
-     require_once __DIR__ . '/../../config/app.php';
-     require_once __DIR__ . '/../../config/database.php';
-     require_once __DIR__ . '/../../includes/auth.php';
-     ```
-   - Definisikan konstanta `BASE_URL` (misal `/mitra-talang/`) di `config/app.php` dan gunakan pada tag `<link>`, `<script>`, `<img src>`, dan navigasi panel agar aset `assets/css/...`, `assets/js/...`, serta berkas `uploads/...` tetap termuat dari kedalaman folder mana pun tanpa merusak halaman root yang sudah ada.
-2. **Keamanan Unggahan Berkas (`uploads/`):**
-   - Validasi ekstensi dan tipe MIME asli file (hanya izinkan `JPG`/`PNG`/`PDF` untuk bukti transfer & komplain, serta `JPG`/`PNG`/`WEBP` untuk foto produk), batasi ukuran maksimal berkas, dan ganti nama file dengan nama acak unik sebelum disimpan.
-   - Saat mulai mengimplementasikan fitur upload, tambahkan file `.htaccess` di dalam `uploads/` untuk menonaktifkan eksekusi skrip PHP (`php_flag engine off` atau pembatasan handler) sehingga unggahan tidak dapat dieksekusi langsung oleh server.
-3. **Sinkronisasi Data & Lokasi Usaha pada `config/app.php`:**
-   - File `config/app.php` saat ini masih memakai data alamat placeholder (`Jl. Raya Talang No. 45, Kec. Talang, Kab. Tegal, Jawa Tengah`) dan URL Google Maps Tegal.
-   - Sesuai **Laporan Akhir Bab 1.1**, lokasi resmi Mitra Talang adalah **Kawasan Sigando, Kecamatan Padang Panjang Timur, Kota Padang Panjang, Sumatera Barat**. Lakukan pembaruan data tersebut di `config/app.php` dan sinkronkan dengan tabel `info_toko` saat mulai integrasi database.
-4. **Saran Pembagian Branch Git per Modul Folder:**
-   - Agar 5 anggota **SIDDIIQ GROUP** dapat bekerja paralel tanpa konflik merge, gunakan penamaan branch terpisah sesuai kepemilikan folder:
-     - `feature/db-config-auth` — `database/`, `config/database.php`, `includes/auth.php`, `includes/csrf.php`, `auth/`
-     - `feature/pelanggan-checkout` — `pelanggan/keranjang/`, `pelanggan/checkout/`, `pelanggan/pembayaran/`, `uploads/bukti_bayar/`
-     - `feature/pelanggan-pesanan-komplain` — `pelanggan/pesanan/`, `pelanggan/komplain/`, `pelanggan/profil/`, `uploads/bukti_komplain/`
-     - `feature/admin-operasional` — `admin/` (`kategori/`, `produk/`, `stok/`, `pembayaran/`, `pesanan/`, `pengiriman/`, `komplain/`, `keuangan/`, `konten/`), `uploads/produk/`
-     - `feature/owner-laporan` — `owner/` (`produk/`, `transaksi/`, `refund/`, `laporan/`, `pengguna/`), `assets/css/cetak.css`
+### Konvensi Penulisan PHP Native (`mysqli`)
+1. **Jangan membuat class OOP atau file view terpisah terlalu banyak** — ikuti pola `index.php` (`switch ($view)`) dan `proses.php` (`$_POST['aksi']`).
+2. **Akses basis data:** selalu panggil `$db = koneksi();` lalu gunakan fungsi prosedural `mysqli_query()`, `mysqli_fetch_assoc()`, `mysqli_num_rows()`, dan `mysqli_real_escape_string($db, ...)`.
+3. **Upload file:** gunakan helper terpisah di `includes/upload.php` dan simpan hanya ke subdirektori `uploads/produk/`, `uploads/bukti_bayar/`, atau `uploads/bukti_komplain/`.
+4. **Tautan & format tampilan:** gunakan `BASE_URL`, `e()`, `rupiah()`, `tanggal_indonesia()`, `link_wa()`, dan `wa_display()` agar tampilan seragam di seluruh halaman.
+
+### Pembagian Branch Git Sprint 2
+| Anggota | Nama Branch | Beban Sprint 2 |
+| :--- | :--- | :---: |
+| **Habib** | `feature/checkout-validasi-autoselesai` | 19 SP |
+| **Matsna** | `feature/unggah-bukti-bayar` | 7 SP |
+| **Naura** | `feature/pesanan-cetak` | 7 SP |
+| **Ilfi** | `feature/pengiriman-resi` | 3 SP |
+| **Andhika** | `feature/riwayat-pesanan` | 3 SP |
+
+> **Pengingat Git:** Tutup Microsoft Excel sebelum `git add` / `git commit` agar berkas kunci sementara berawalan `~$` di folder `docs/` tidak ikut ter-commit.
