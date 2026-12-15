@@ -3,12 +3,13 @@
 $active_page = 'profil';
 $page_title = 'MTL Pusat - Profil Usaha Mitra Talang';
 $page_desc = 'Profil usaha jual beli beras, penggilingan padi (heler), bubuk kopi, dan layanan pelanggan Mitra Talang.';
-$page_css = 'assets/css/profil.css';
-$page_js = 'assets/js/profil.js';
+$page_css = ['assets/css/profil.css'];
+$page_js = ['assets/js/profil.js'];
 
-require_once 'config/app.php';
-require_once 'includes/head.php';
-require_once 'includes/navbar.php';
+require_once __DIR__ . '/config/app.php';
+$site = info_site();
+require_once __DIR__ . '/includes/head.php';
+require_once __DIR__ . '/includes/navbar.php';
 
 $wa_retur = link_wa('Halo Mitra Talang, saya ingin mengajukan retur atau keluhan terkait pesanan.');
 $wa_konsul = link_wa('Halo Mitra Talang, saya ingin bertanya tentang pemesanan beras, jasa heler, atau kopi giling.');
@@ -17,7 +18,7 @@ $wa_konsul = link_wa('Halo Mitra Talang, saya ingin bertanya tentang pemesanan b
 <main class="py-4 pb-5">
     <div class="container">
         <div class="banner-profil rounded-3 overflow-hidden border bg-light mb-4">
-            <img src="assets/img/banner-profil-mtl.png" alt="Penggilingan padi Mitra Talang" class="w-100">
+            <img src="<?= e(BASE_URL . 'assets/img/banner-profil-mtl.png') ?>" alt="Penggilingan padi Mitra Talang" class="w-100">
         </div>
 
         <div class="pb-3 mb-4 border-bottom">
@@ -40,7 +41,7 @@ $wa_konsul = link_wa('Halo Mitra Talang, saya ingin bertanya tentang pemesanan b
                 <section id="tentang-kami" class="bagian-profil">
                     <h2 class="h4 fw-bold mb-3">Tentang Kami</h2>
                     <p class="text-secondary mb-0">
-                        <strong><?= e($site['brand_name']) ?> (<?= e($site['brand_short']) ?>)</strong> adalah usaha jual beli beras, penggilingan padi (<em>heler</em>), dan bubuk kopi giling pilihan. Melalui website ini, pelanggan bisa melihat katalog serta ketersediaan stok secara langsung tanpa harus datang mengecek ke toko terlebih dahulu.
+                        <?= nl2br(e($site['deskripsi'])) ?>
                     </p>
                 </section>
 
@@ -132,4 +133,4 @@ $wa_konsul = link_wa('Halo Mitra Talang, saya ingin bertanya tentang pemesanan b
     </div>
 </main>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

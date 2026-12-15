@@ -1,80 +1,88 @@
 <?php
-// halaman katalog produk Mitra Talang
+// Halaman katalog produk Mitra Talang (pencarian & filter dari database)
 $active_page = 'katalog';
 $page_title = 'Katalog Produk - Mitra Talang';
 $page_desc = 'Katalog Beras Solok, Beras Sokan, Beras Kuriak, dan Bubuk Kopi Mitra Talang.';
-$page_css = 'assets/css/katalog.css';
-$page_js = 'assets/js/katalog.js';
+$page_css = ['assets/css/katalog.css'];
+$page_js = [];
 
-require_once 'config/app.php';
-require_once 'includes/head.php';
-require_once 'includes/navbar.php';
+require_once __DIR__ . '/config/app.php';
+$db = koneksi();
+$site = info_site();
 
-// ambil parameter filter dari URL (GET)
+$kategoriList = [];
+$queryKategori = mysqli_query(
+    $db,
+    'SELECT k.*, COUNT(p.id_produk) AS jumlah_produk
+     FROM kategori k
+     LEFT JOIN produk p ON p.id_kategori = k.id_kategori AND p.aktif = 1
+     GROUP BY k.id_kategori, k.nama_kategori
+     ORDER BY k.id_kategori ASC'
+);
+if ($queryKategori) {
+    while ($rowKat = mysqli_fetch_assoc($queryKategori)) {
+        $kategoriList[] = $rowKat;
+    }
+}
+
 $cari = isset($_GET['q']) ? trim($_GET['q']) : '';
-$tab = isset($_GET['tab']) ? trim($_GET['tab']) : '';
-$kategori_get = isset($_GET['kategori']) ? trim($_GET['kategori']) : '';
+$kategori = isset($_GET['kategori']) ? (int) $_GET['kategori'] : 0;
+$unggulan = isset($_GET['unggulan']) && $_GET['unggulan'] == '1';
 
-$kat_dipilih = [];
-if (isset($_GET['kat']) && is_array($_GET['kat'])) {
-    foreach ($_GET['kat'] as $item) {
-        if (isset($categories[$item])) {
-            $kat_dipilih[] = $item;
-        }
-    }
-}
-if ($kategori_get != '' && isset($categories[$kategori_get]) && empty($kat_dipilih)) {
-    $kat_dipilih[] = $kategori_get;
-}
-if (($tab == 'beras' || $tab == 'kopi') && empty($kat_dipilih)) {
-    $kat_dipilih[] = $tab;
-}
+$min_harga = (isset($_GET['min_harga']) && $_GET['min_harga'] !== '' && is_numeric($_GET['min_harga']))
+    ? max(0, (int) $_GET['min_harga'])
+    : '';
+$max_harga = (isset($_GET['max_harga']) && $_GET['max_harga'] !== '' && is_numeric($_GET['max_harga']))
+    ? max(0, (int) $_GET['max_harga'])
+    : '';
+$hanya_tersedia = isset($_GET['tersedia']) && $_GET['tersedia'] == '1';
 
-$min_harga = (isset($_GET['min_harga']) && is_numeric($_GET['min_harga'])) ? (int) $_GET['min_harga'] : '';
-$max_harga = (isset($_GET['max_harga']) && is_numeric($_GET['max_harga'])) ? (int) $_GET['max_harga'] : '';
-$hanya_tersedia = (isset($_GET['tersedia']) && $_GET['tersedia'] == '1');
-$hanya_terlaris = ((isset($_GET['terlaris']) && $_GET['terlaris'] == '1') || $tab == 'terlaris');
+$sql = 'SELECT p.*, k.nama_kategori, COALESCE(s.jumlah, 0) AS jumlah_stok
+        FROM produk p
+        JOIN kategori k ON k.id_kategori = p.id_kategori
+        LEFT JOIN stok s ON s.id_produk = p.id_produk
+        WHERE p.aktif = 1';
 
-// proses penyaringan produk
-$hasil = [];
-foreach ($products as $p) {
-    if ($cari != '') {
-        $gabungan = strtolower($p['name'] . ' ' . $p['short_desc'] . ' ' . $p['description'] . ' ' . $p['category_label']);
-        if (strpos($gabungan, strtolower($cari)) === false) {
-            continue;
-        }
-    }
-
-    if (!empty($kat_dipilih) && !in_array($p['category'], $kat_dipilih)) {
-        continue;
-    }
-
-    if ($min_harga !== '' && $p['price'] < $min_harga) {
-        continue;
-    }
-
-    if ($max_harga !== '' && $p['price'] > $max_harga) {
-        continue;
-    }
-
-    if ($hanya_tersedia && $p['stock'] <= 0) {
-        continue;
-    }
-
-    if ($hanya_terlaris && empty($p['terlaris'])) {
-        continue;
-    }
-
-    $hasil[] = $p;
+if ($cari != '') {
+    $cari_esc = mysqli_real_escape_string($db, $cari);
+    $sql .= " AND (p.nama_produk LIKE '%$cari_esc%' OR p.deskripsi LIKE '%$cari_esc%' OR p.jenis LIKE '%$cari_esc%' OR k.nama_kategori LIKE '%$cari_esc%')";
 }
 
-$jumlah_semua = count($products);
-$jumlah_hasil = count($hasil);
+if ($kategori > 0) {
+    $sql .= " AND p.id_kategori = $kategori";
+}
 
-$tab_semua = empty($kat_dipilih) && !$hanya_terlaris;
-$tab_beras = ($kat_dipilih == ['beras']) && !$hanya_terlaris;
-$tab_kopi = ($kat_dipilih == ['kopi']) && !$hanya_terlaris;
-$tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
+if ($min_harga !== '') {
+    $sql .= ' AND p.harga >= ' . (int) $min_harga;
+}
+
+if ($max_harga !== '') {
+    $sql .= ' AND p.harga <= ' . (int) $max_harga;
+}
+
+if ($hanya_tersedia) {
+    $sql .= ' AND COALESCE(s.jumlah, 0) > 0';
+}
+
+if ($unggulan) {
+    $sql .= ' AND p.unggulan = 1';
+}
+
+$sql .= ' ORDER BY p.unggulan DESC, p.nama_produk ASC';
+
+$hasil = mysqli_query($db, $sql);
+$jumlah_hasil = $hasil ? mysqli_num_rows($hasil) : 0;
+
+$qTotal = mysqli_query($db, 'SELECT COUNT(*) AS total FROM produk WHERE aktif = 1');
+$rowTotal = $qTotal ? mysqli_fetch_assoc($qTotal) : null;
+$jumlah_semua = $rowTotal ? (int) $rowTotal['total'] : 0;
+
+$tab_semua = ($kategori == 0 && !$unggulan && $cari == '');
+$tab_unggulan = ($unggulan && $kategori == 0);
+$tab_kategori = !$unggulan ? $kategori : 0;
+
+require_once __DIR__ . '/includes/head.php';
+require_once __DIR__ . '/includes/navbar.php';
 ?>
 
 <main class="py-5">
@@ -87,10 +95,10 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
         <!-- bar pencarian dan tab cepat -->
         <div class="row g-3 align-items-center mb-4">
             <div class="col-lg-6">
-                <form method="GET" action="katalog.php" class="input-group">
-                    <?php foreach ($kat_dipilih as $k): ?>
-                        <input type="hidden" name="kat[]" value="<?= e($k) ?>">
-                    <?php endforeach; ?>
+                <form method="GET" action="<?= e(BASE_URL) ?>katalog.php" class="input-group">
+                    <?php if ($kategori > 0): ?>
+                        <input type="hidden" name="kategori" value="<?= $kategori ?>">
+                    <?php endif; ?>
                     <?php if ($min_harga !== ''): ?>
                         <input type="hidden" name="min_harga" value="<?= (int) $min_harga ?>">
                     <?php endif; ?>
@@ -100,21 +108,24 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
                     <?php if ($hanya_tersedia): ?>
                         <input type="hidden" name="tersedia" value="1">
                     <?php endif; ?>
-                    <?php if ($hanya_terlaris): ?>
-                        <input type="hidden" name="terlaris" value="1">
+                    <?php if ($unggulan): ?>
+                        <input type="hidden" name="unggulan" value="1">
                     <?php endif; ?>
 
-                    <input type="search" name="q" class="form-control" value="<?= e($cari) ?>" placeholder="Cari beras atau bubuk kopi...">
+                    <input type="search" name="q" class="form-control" value="<?= e($cari) ?>" placeholder="Cari beras atau bubuk kopi..." aria-label="Cari produk">
                     <button type="submit" class="btn btn-outline-dark fw-bold px-4">CARI</button>
                 </form>
             </div>
 
             <div class="col-lg-6">
                 <div class="d-flex flex-wrap gap-2 justify-content-lg-end tab-cepat">
-                    <a href="katalog.php" class="btn btn-sm <?= $tab_semua ? 'aktif' : '' ?>">Semua</a>
-                    <a href="katalog.php?kategori=beras" class="btn btn-sm <?= $tab_beras ? 'aktif' : '' ?>">Beras</a>
-                    <a href="katalog.php?kategori=kopi" class="btn btn-sm <?= $tab_kopi ? 'aktif' : '' ?>">Bubuk Kopi</a>
-                    <a href="katalog.php?terlaris=1" class="btn btn-sm <?= $tab_terlaris ? 'aktif' : '' ?>">Terlaris</a>
+                    <a href="<?= e(BASE_URL) ?>katalog.php" class="btn btn-sm <?= $tab_semua ? 'aktif' : '' ?>">Semua</a>
+                    <?php foreach ($kategoriList as $kat): ?>
+                        <a href="<?= e(BASE_URL) ?>katalog.php?kategori=<?= (int) $kat['id_kategori'] ?>" class="btn btn-sm <?= $tab_kategori == (int) $kat['id_kategori'] ? 'aktif' : '' ?>">
+                            <?= e($kat['nama_kategori']) ?>
+                        </a>
+                    <?php endforeach; ?>
+                    <a href="<?= e(BASE_URL) ?>katalog.php?unggulan=1" class="btn btn-sm <?= $tab_unggulan ? 'aktif' : '' ?>">Unggulan</a>
                 </div>
             </div>
         </div>
@@ -125,8 +136,10 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
             class="btn btn-outline-dark w-100 d-lg-none mb-3 fw-bold"
             data-bs-toggle="collapse"
             data-bs-target="#filterCollapse"
+            aria-controls="filterCollapse"
+            aria-expanded="false"
         >
-            Filter Produk
+            FILTER PRODUK
         </button>
 
         <!-- layout 2 kolom: filter + daftar produk -->
@@ -134,39 +147,33 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
             <aside class="col-lg-3">
                 <div class="collapse d-lg-block" id="filterCollapse">
                     <div class="card p-3 kartu-mtl">
-                        <form method="GET" action="katalog.php">
+                        <form method="GET" action="<?= e(BASE_URL) ?>katalog.php">
                             <?php if ($cari != ''): ?>
                                 <input type="hidden" name="q" value="<?= e($cari) ?>">
                             <?php endif; ?>
 
                             <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
                                 <h2 class="h6 fw-bold mb-0">FILTER</h2>
-                                <a href="katalog.php" class="small fw-semibold text-decoration-none link-reset">Reset</a>
+                                <a href="<?= e(BASE_URL) ?>katalog.php" class="small fw-semibold text-decoration-none link-reset">Reset</a>
                             </div>
 
                             <div class="pb-3 mb-3 border-bottom">
-                                <p class="small fw-bold text-secondary mb-2">Kategori</p>
-                                <?php foreach ($categories as $slug => $kat): ?>
-                                    <div class="form-check mb-1">
-                                        <input
-                                            class="form-check-input"
-                                            type="checkbox"
-                                            name="kat[]"
-                                            value="<?= e($slug) ?>"
-                                            id="kat-<?= e($slug) ?>"
-                                            <?= in_array($slug, $kat_dipilih) ? 'checked' : '' ?>
-                                        >
-                                        <label class="form-check-label small" for="kat-<?= e($slug) ?>">
-                                            <?= e($kat['name']) ?>
-                                        </label>
-                                    </div>
-                                <?php endforeach; ?>
+                                <label for="filter-kategori" class="small fw-bold text-secondary mb-2 d-block">Kategori</label>
+                                <select name="kategori" id="filter-kategori" class="form-select form-select-sm">
+                                    <option value="">Semua Kategori</option>
+                                    <?php foreach ($kategoriList as $kat): ?>
+                                        <?php $idKat = (int) $kat['id_kategori']; ?>
+                                        <option value="<?= $idKat ?>" <?= $kategori == $idKat ? 'selected' : '' ?>>
+                                            <?= e($kat['nama_kategori']) ?> (<?= (int) $kat['jumlah_produk'] ?>)
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
 
                             <div class="pb-3 mb-3 border-bottom">
                                 <p class="small fw-bold text-secondary mb-2">Rentang Harga (Rp)</p>
-                                <input type="number" name="min_harga" min="0" step="5000" placeholder="Harga Min" value="<?= e($min_harga) ?>" class="form-control form-control-sm mb-2">
-                                <input type="number" name="max_harga" min="0" step="5000" placeholder="Harga Max" value="<?= e($max_harga) ?>" class="form-control form-control-sm">
+                                <input type="number" name="min_harga" min="0" step="5000" placeholder="Harga Min" value="<?= e($min_harga) ?>" class="form-control form-control-sm mb-2" aria-label="Harga minimal">
+                                <input type="number" name="max_harga" min="0" step="5000" placeholder="Harga Max" value="<?= e($max_harga) ?>" class="form-control form-control-sm" aria-label="Harga maksimal">
                             </div>
 
                             <div class="pb-3 mb-3 border-bottom">
@@ -176,12 +183,12 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
                                     <label class="form-check-label small" for="cek-tersedia">Stok Tersedia</label>
                                 </div>
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="terlaris" value="1" id="cek-terlaris" <?= $hanya_terlaris ? 'checked' : '' ?>>
-                                    <label class="form-check-label small" for="cek-terlaris">Produk Terlaris</label>
+                                    <input class="form-check-input" type="checkbox" name="unggulan" value="1" id="cek-unggulan" <?= $unggulan ? 'checked' : '' ?>>
+                                    <label class="form-check-label small" for="cek-unggulan">Produk Unggulan</label>
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-outline-dark w-100 fw-bold text-uppercase">FILTER</button>
+                            <button type="submit" class="btn btn-dark w-100 fw-bold text-uppercase">FILTER</button>
                         </form>
                     </div>
                 </div>
@@ -200,53 +207,45 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
                         <h3 class="h5 fw-bold">Produk tidak ditemukan</h3>
                         <p class="text-secondary small mb-3">Coba ubah kata kunci atau reset pilihan filter di samping.</p>
                         <div>
-                            <a href="katalog.php" class="btn btn-dark btn-sm">Reset Filter</a>
+                            <a href="<?= e(BASE_URL) ?>katalog.php" class="btn btn-dark btn-sm text-uppercase fw-bold">RESET FILTER</a>
                         </div>
                     </div>
                 <?php else: ?>
                     <div class="row g-4">
-                        <?php foreach ($hasil as $p): ?>
+                        <?php while ($p = mysqli_fetch_assoc($hasil)): ?>
+                            <?php
+                            $stokProduk = stok_info($p['jumlah_stok']);
+                            $gambarProduk = produk_foto($p['foto'], $p['nama_kategori']);
+                            $satuan = !empty($p['jenis']) ? $p['jenis'] : '-';
+                            ?>
                             <div class="col-md-6">
                                 <div class="card h-100 kartu-mtl overflow-hidden">
                                     <div class="position-relative bg-light border-bottom">
-                                        <img src="<?= e($p['image']) ?>" alt="<?= e($p['name']) ?>" class="w-100 produk-img">
-                                        <?php if ($p['stock'] <= 0): ?>
+                                        <img src="<?= e($gambarProduk) ?>" alt="<?= e($p['nama_produk']) ?>" class="w-100 produk-img" loading="lazy">
+                                        <?php if ((int) $p['jumlah_stok'] <= 0): ?>
                                             <span class="badge text-bg-danger badge-produk">Stok Habis</span>
-                                        <?php elseif (!empty($p['terlaris'])): ?>
-                                            <span class="badge text-bg-dark badge-produk">Terlaris</span>
+                                        <?php elseif (!empty($p['unggulan'])): ?>
+                                            <span class="badge text-bg-dark badge-produk">Unggulan</span>
                                         <?php endif; ?>
                                     </div>
 
                                     <div class="card-body d-flex flex-column p-3">
-                                        <p class="label-kecil"><?= e($p['category_label']) ?></p>
-                                        <h3 class="h5 fw-bold mb-2"><?= e($p['name']) ?></h3>
-                                        <p class="text-secondary small flex-grow-1 mb-3"><?= e($p['short_desc']) ?></p>
+                                        <p class="label-kecil"><?= e($p['nama_kategori']) ?></p>
+                                        <h3 class="h5 fw-bold mb-2"><?= e($p['nama_produk']) ?></h3>
+                                        <p class="text-secondary small flex-grow-1 mb-3"><?= e(ringkas($p['deskripsi'], 100)) ?></p>
 
                                         <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
-                                            <strong><?= e(rupiah($p['price'])) ?></strong>
-                                            <span class="small text-secondary"><?= e($p['unit']) ?> &bull; <?= $p['stock'] > 0 ? 'Stok ' . (int) $p['stock'] : 'Habis' ?></span>
+                                            <strong><?= e(rupiah($p['harga'])) ?></strong>
+                                            <span class="small <?= e($stokProduk['kelas']) ?>"><?= e($satuan) ?> &bull; <?= e($stokProduk['label']) ?></span>
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-dark w-100 text-uppercase fw-bold"
-                                            data-id="<?= (int) $p['id'] ?>"
-                                            data-nama="<?= e($p['name']) ?>"
-                                            data-kategori="<?= e($p['category_label']) ?>"
-                                            data-harga="<?= (int) $p['price'] ?>"
-                                            data-harga-text="<?= e(rupiah($p['price'])) ?>"
-                                            data-satuan="<?= e($p['unit']) ?>"
-                                            data-stok="<?= (int) $p['stock'] ?>"
-                                            data-gambar="<?= e($p['image']) ?>"
-                                            data-deskripsi="<?= e($p['description']) ?>"
-                                            onclick="bukaDetailProduk(this)"
-                                        >
+                                        <a href="<?= e(BASE_URL) ?>detail_produk.php?id=<?= (int) $p['id_produk'] ?>" class="btn btn-outline-dark w-100 text-uppercase fw-bold">
                                             LIHAT
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
+                        <?php endwhile; ?>
                     </div>
                 <?php endif; ?>
             </section>
@@ -254,57 +253,4 @@ $tab_terlaris = $hanya_terlaris && empty($kat_dipilih);
     </div>
 </main>
 
-<!-- modal detail produk -->
-<div class="modal fade" id="modal-detail" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="detail-nama">Detail Produk</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row g-4 align-items-start">
-                    <div class="col-md-5">
-                        <img id="detail-gambar" src="assets/img/produk-beras-ramos.png" alt="Foto produk" class="w-100 rounded border detail-img">
-                    </div>
-                    <div class="col-md-7">
-                        <p class="label-kecil" id="detail-kategori">Kategori</p>
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <strong class="fs-4" id="detail-harga">Rp 0</strong>
-                            <span id="detail-stok" class="badge rounded-pill text-bg-success">Tersedia</span>
-                        </div>
-                        <p class="small text-secondary mb-2" id="detail-satuan">Kemasan: -</p>
-                        <p class="small text-secondary mb-3" id="detail-deskripsi">Deskripsi produk.</p>
-
-                        <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3 fw-semibold">
-                            <span>Jumlah</span>
-                            <div class="qty-box">
-                                <button type="button" onclick="ubahQtyDetail(-1)">-</button>
-                                <span id="detail-qty">1</span>
-                                <button type="button" onclick="ubahQtyDetail(1)">+</button>
-                            </div>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-dark text-uppercase fw-bold" id="detail-btn-tambah" onclick="tambahDariDetail()">
-                                Tambah ke Keranjang
-                            </button>
-                            <a
-                                href="<?= e(link_wa()) ?>"
-                                data-wa-base="<?= e(link_wa()) ?>"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="btn btn-wa fw-bold"
-                                id="detail-wa"
-                            >
-                                Tanya via WhatsApp
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
