@@ -11,18 +11,3 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
-
-function beliProdukHome(btn) {
-    var id = btn.getAttribute('data-id');
-    var nama = btn.getAttribute('data-nama');
-    var harga = btn.getAttribute('data-harga');
-    var satuan = btn.getAttribute('data-satuan');
-    var gambar = btn.getAttribute('data-gambar');
-
-    tambahKeKeranjang(id, nama, harga, satuan, gambar, 1);
-
-    btn.textContent = 'Ditambahkan';
-    setTimeout(function () {
-        btn.textContent = 'BELI';
-    }, 1000);
-}

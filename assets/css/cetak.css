@@ -1,0 +1,225 @@
+/* Stylesheet siap cetak untuk Struk/Invoice Pesanan & Laporan Owner */
+body.cetak-body {
+    background-color: #f3efe9;
+    color: #1c1814;
+    padding: 24px 16px;
+}
+
+.toolbar-cetak {
+    max-width: 820px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.kertas-cetak {
+    max-width: 820px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 1px solid #e4ded5;
+    border-radius: 8px;
+    padding: 36px 40px;
+    box-shadow: 0 2px 10px rgba(28, 24, 20, .06);
+}
+
+.kop-cetak {
+    border-bottom: 2px solid #1c1814;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.kop-identitas {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.kop-logo {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.kop-brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    margin-bottom: 4px;
+}
+
+.kop-alamat {
+    font-size: 12px;
+    color: #5a5248;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.kop-judul {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.kop-judul h1 {
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+}
+
+.kop-judul p {
+    font-size: 12px;
+    color: #5a5248;
+    margin: 0;
+}
+
+.info-grid-cetak {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+}
+
+.kotak-info-cetak {
+    border: 1px solid #e4ded5;
+    border-radius: 6px;
+    padding: 12px 14px;
+    background-color: #faf8f5;
+    break-inside: avoid;
+}
+
+.label-cetak {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #8a5a1f;
+    margin-bottom: 6px;
+}
+
+.tabel-cetak {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.tabel-cetak th,
+.tabel-cetak td {
+    border: 1px solid #d7cfc3;
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.tabel-cetak thead th {
+    background-color: #f3efe9;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #1c1814;
+}
+
+.tabel-cetak tfoot th,
+.tabel-cetak tfoot td {
+    background-color: #faf8f5;
+    font-weight: 700;
+}
+
+.ringkasan-cetak {
+    border-top: 1px solid #e4ded5;
+    padding-top: 14px;
+    font-size: 12px;
+    color: #5a5248;
+    break-inside: avoid;
+}
+
+.tanda-tangan-cetak {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+    font-size: 13px;
+    break-inside: avoid;
+}
+
+.kolom-ttd {
+    width: 220px;
+    text-align: center;
+}
+
+.garis-ttd {
+    margin-top: 56px;
+    border-top: 1px solid #1c1814;
+    padding-top: 4px;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .kertas-cetak {
+        padding: 20px 18px;
+    }
+
+    .kop-cetak {
+        flex-direction: column;
+    }
+
+    .kop-judul {
+        text-align: left;
+    }
+
+    .info-grid-cetak {
+        grid-template-columns: 1fr;
+    }
+}
+
+@page {
+    size: auto;
+    margin: 12mm;
+}
+
+@media print {
+    body.cetak-body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .kertas-cetak {
+        max-width: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .kotak-info-cetak,
+    .tabel-cetak thead th,
+    .tabel-cetak tfoot th,
+    .tabel-cetak tfoot td {
+        background-color: #f6f6f6 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .tabel-cetak th,
+    .tabel-cetak td {
+        border-color: #444444;
+    }
+
+    .kop-cetak {
+        border-bottom-color: #000000;
+    }
+}
