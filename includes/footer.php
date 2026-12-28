@@ -7,7 +7,10 @@ $wa_retur = link_wa('Halo Mitra Talang, saya ingin bertanya soal pesanan atau pe
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-5">
-                <h6 class="footer-judul text-uppercase fw-bold mb-2"><?= e($site['brand_short']) ?> &mdash; <?= e($site['brand_name']) ?></h6>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img src="<?= e($site['logo_icon']) ?>" alt="Logo <?= e($site['brand_name']) ?>" class="brand-logo-footer" width="32" height="32" style="width: 32px; height: 32px; object-fit: contain;">
+                    <h6 class="footer-judul text-uppercase fw-bold mb-0"><?= e($site['brand_short']) ?> &mdash; <?= e($site['brand_name']) ?></h6>
+                </div>
                 <p class="small mb-3"><?= e($site['tagline']) ?></p>
                 <div class="d-flex gap-3 small footer-tautan">
                     <a href="<?= e(BASE_URL) ?>index.php">Home</a>
@@ -41,11 +44,11 @@ $wa_retur = link_wa('Halo Mitra Talang, saya ingin bertanya soal pesanan atau pe
 <div class="toast-mtl d-none" id="toast-notif"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= e(BASE_URL . 'assets/js/global.js') ?>"></script>
+<script src="<?= e(asset_url('assets/js/global.js')) ?>"></script>
 <?php if (!empty($page_js)): ?>
     <?php foreach ((array) $page_js as $file): ?>
         <?php if ($file != ''): ?>
-            <script src="<?= e(BASE_URL . ltrim($file, '/')) ?>"></script>
+            <script src="<?= e(asset_url($file)) ?>"></script>
         <?php endif; ?>
     <?php endforeach; ?>
 <?php endif; ?>

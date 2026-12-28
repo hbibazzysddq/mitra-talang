@@ -123,18 +123,17 @@ require_once __DIR__ . '/includes/navbar.php';
                                         <strong class="fs-5"><?= e(rupiah($p['harga'])) ?></strong>
                                         <span class="small <?= e($stokProduk['kelas']) ?>"><?= e($satuan) ?> &bull; <?= e($stokProduk['label']) ?></span>
                                     </div>
-                                    <button
-                                        type="button"
-                                        class="btn btn-dark w-100 text-uppercase fw-bold"
-                                        data-id="<?= (int) $p['id_produk'] ?>"
-                                        data-nama="<?= e($p['nama_produk']) ?>"
-                                        data-harga="<?= (int) $p['harga'] ?>"
-                                        data-satuan="<?= e($satuan) ?>"
-                                        data-gambar="<?= e($gambarProduk) ?>"
-                                        <?= $p['jumlah_stok'] > 0 ? 'onclick="beliProdukHome(this)"' : 'disabled' ?>
-                                    >
-                                        <?= $p['jumlah_stok'] > 0 ? 'BELI' : 'STOK HABIS' ?>
-                                    </button>
+                                    <form method="post" action="<?= e(BASE_URL) ?>pelanggan/keranjang/proses.php?proses=tambah">
+                                        <input type="hidden" name="id_produk" value="<?= (int) $p['id_produk'] ?>">
+                                        <input type="hidden" name="jumlah" value="1">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-dark w-100 text-uppercase fw-bold"
+                                            <?= (int) $p['jumlah_stok'] > 0 ? '' : 'disabled' ?>
+                                        >
+                                            <?= (int) $p['jumlah_stok'] > 0 ? 'BELI' : 'STOK HABIS' ?>
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>

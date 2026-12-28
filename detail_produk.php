@@ -107,35 +107,39 @@ require_once __DIR__ . '/includes/navbar.php';
                     data-gambar="<?= e($gambarProduk) ?>"
                 ></div>
 
-                <?php if ((int) $produk['jumlah_stok'] > 0): ?>
-                    <div class="d-flex justify-content-between align-items-center border-top border-bottom py-3 mb-4">
-                        <span class="fw-semibold">Jumlah</span>
-                        <div class="qty-box">
-                            <button type="button" onclick="ubahQtyKatalog(-1)" aria-label="Kurangi jumlah">-</button>
-                            <span id="detail-qty">1</span>
-                            <button type="button" onclick="ubahQtyKatalog(1)" aria-label="Tambah jumlah">+</button>
-                        </div>
-                    </div>
-                <?php endif; ?>
+                <form method="post" action="<?= e(BASE_URL) ?>pelanggan/keranjang/proses.php?proses=tambah">
+                    <input type="hidden" name="id_produk" value="<?= (int) $produk['id_produk'] ?>">
+                    <input type="hidden" name="jumlah" id="detail-qty-input" value="1">
 
-                <div class="d-grid gap-2">
-                    <button
-                        type="button"
-                        class="btn btn-dark btn-lg text-uppercase fw-bold"
-                        onclick="tambahKeKeranjangDetail()"
-                        <?= (int) $produk['jumlah_stok'] > 0 ? '' : 'disabled' ?>
-                    >
-                        <?= (int) $produk['jumlah_stok'] > 0 ? 'BELI' : 'STOK HABIS' ?>
-                    </button>
-                    <a
-                        href="<?= e(link_wa('Halo Mitra Talang, saya ingin bertanya tentang produk ' . $produk['nama_produk'] . '.')) ?>"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn btn-wa fw-bold"
-                    >
-                        Tanya via WhatsApp
-                    </a>
-                </div>
+                    <?php if ((int) $produk['jumlah_stok'] > 0): ?>
+                        <div class="d-flex justify-content-between align-items-center border-top border-bottom py-3 mb-4">
+                            <span class="fw-semibold">Jumlah</span>
+                            <div class="qty-box">
+                                <button type="button" onclick="ubahQtyKatalog(-1)" aria-label="Kurangi jumlah">-</button>
+                                <span id="detail-qty">1</span>
+                                <button type="button" onclick="ubahQtyKatalog(1)" aria-label="Tambah jumlah">+</button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="d-grid gap-2">
+                        <button
+                            type="submit"
+                            class="btn btn-dark btn-lg text-uppercase fw-bold"
+                            <?= (int) $produk['jumlah_stok'] > 0 ? '' : 'disabled' ?>
+                        >
+                            <?= (int) $produk['jumlah_stok'] > 0 ? 'BELI' : 'STOK HABIS' ?>
+                        </button>
+                        <a
+                            href="<?= e(link_wa('Halo Mitra Talang, saya ingin bertanya tentang produk ' . $produk['nama_produk'] . '.')) ?>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-wa fw-bold"
+                        >
+                            Tanya via WhatsApp
+                        </a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

@@ -20,17 +20,19 @@ unset($_SESSION['pesan_sukses'], $_SESSION['pesan_error']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($judul) ?></title>
+    <link rel="icon" type="image/png" href="<?= e($site['logo_icon']) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(BASE_URL . 'assets/css/global.css') ?>">
-    <link rel="stylesheet" href="<?= e(BASE_URL . 'assets/css/panel.css') ?>">
+    <link rel="stylesheet" href="<?= e(asset_url('assets/css/global.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset_url('assets/css/panel.css')) ?>">
 </head>
 <body class="panel-body d-flex flex-column min-vh-100">
 <header class="panel-topbar">
     <div class="panel-topbar-inner">
         <a class="panel-brand" href="<?= e(BASE_URL) ?>index.php">
+            <img src="<?= e($site['logo_icon']) ?>" alt="Logo <?= e($site['brand_name']) ?>" class="panel-brand-logo" width="32" height="32" style="width: 32px; height: 32px; object-fit: contain;">
             <span class="panel-brand-short"><?= e($site['brand_short']) ?></span>
             <span class="panel-brand-sep d-none d-sm-inline">|</span>
             <span class="panel-brand-name d-none d-sm-inline"><?= e($site['brand_name']) ?></span>

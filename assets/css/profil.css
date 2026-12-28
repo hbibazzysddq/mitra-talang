@@ -4,6 +4,12 @@
     object-fit: cover;
 }
 
+.profil-brand-logo {
+    height: 64px;
+    width: auto;
+    object-fit: contain;
+}
+
 .profil-sidebar {
     position: sticky;
     top: 90px;
@@ -60,5 +66,9 @@
 @media (max-width: 576px) {
     .banner-profil img {
         height: 200px;
+    }
+
+    .profil-brand-logo {
+        height: 52px;
     }
 }

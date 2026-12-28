@@ -1,4 +1,4 @@
-// Interaksi halaman detail produk: stepper jumlah & tambah ke keranjang
+// Interaksi halaman detail produk: stepper jumlah untuk form tambah keranjang
 var produkDetail = null;
 var qtyDetail = 1;
 
@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', function () {
 function perbaruiQtyDetail() {
     var label = document.getElementById('detail-qty');
     if (label) label.textContent = String(qtyDetail);
+    var input = document.getElementById('detail-qty-input');
+    if (input) input.value = String(qtyDetail);
 }
 
 function ubahQtyKatalog(delta) {
@@ -29,16 +31,4 @@ function ubahQtyKatalog(delta) {
     if (qtyDetail < 1) qtyDetail = 1;
     if (produkDetail.stok > 0 && qtyDetail > produkDetail.stok) qtyDetail = produkDetail.stok;
     perbaruiQtyDetail();
-}
-
-function tambahKeKeranjangDetail() {
-    if (!produkDetail || produkDetail.stok <= 0) return;
-    tambahKeKeranjang(
-        produkDetail.id,
-        produkDetail.nama,
-        produkDetail.harga,
-        produkDetail.satuan,
-        produkDetail.gambar,
-        qtyDetail
-    );
 }

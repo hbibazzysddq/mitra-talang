@@ -28,7 +28,7 @@ Aplikasi web pemasaran dan pemesanan produk pertanian lokal (**beras dan kopi**)
 
 | Aspek | Ketentuan Sistem |
 | :--- | :--- |
-| **Lokasi Toko** | Tim, Sigando, Kec. Padang Panjang Timur, Kota Padang Panjang, Sumatera Barat 27122 |
+| **Lokasi Toko** | GCJM+4FG, Sigando, Kec. Padang Panjang Tim., Kota Padang Panjang, Sumatera Barat 27122 (`-0.46965355026693667, 100.43357275694785`) |
 | **WhatsApp Resmi** | `0822-8723-9919` (`6282287239919`) via `https://api.whatsapp.com/send` |
 | **Katalog & Harga** | Harga jual normal per produk/varian tanpa sistem promo maupun potongan harga |
 | **Pembayaran** | Transfer Bank Manual (`Bank Nagari` — `1234567890` a.n. `Mitra Talang`) + unggah bukti transfer (`JPG`/`PNG`/`PDF`), diverifikasi Admin (`Valid` / `Ditolak`) |
@@ -71,11 +71,11 @@ Seluruh backlog resmi berjumlah **32 User Story (108 Story Points)** yang terbag
 
 | Anggota | Fokus Utama | Total Beban (Sprint 1–3) |
 | :--- | :--- | :---: |
-| **Habib** | Fondasi DB 12 tabel, CRUD Produk/Stok Admin, Checkout & Validasi Bayar/Auto-Selesai, Transaksi & Refund Owner | **39 SP** |
+| **Habib** | Fondasi DB 12 tabel, CRUD Produk/Stok Admin, Keranjang & Checkout, Transaksi & Refund Owner | **28 SP** |
 | **Naura** | Beranda Publik, Katalog, Detail & Info Toko, Pesanan & Cetak Invoice Admin, Dashboard Owner | **24 SP** |
-| **Ilfi** | Pengiriman & Input Resi JNE/J&T, Sistem Komplain Pelanggan & Tindak Lanjut Admin | **17 SP** |
-| **Andhika** | Autentikasi Seluruh Aktor, Riwayat & Lacak Pesanan Pelanggan, Pembukuan Keuangan Admin | **16 SP** |
-| **Matsna** | Setup `config/` & `assets/` Landing Page, Unggah/Ulang Bukti Bayar Pelanggan, Laporan Periode & Cetak Owner | **12 SP** |
+| **Ilfi** | Pengiriman & Input Resi JNE/J&T, Riwayat Pesanan & Konfirmasi/Auto-Selesai Pelanggan, Penanganan Komplain Admin | **17 SP** |
+| **Andhika** | Autentikasi Seluruh Aktor, Validasi Pembayaran & Potong Stok Admin, Pengajuan & Status Komplain Pelanggan | **23 SP** |
+| **Matsna** | Setup `config/` & `assets/` Landing Page, Unggah/Ulang Bukti Bayar Pelanggan, Pembukuan Keuangan Admin, Laporan Periode & Cetak Owner | **16 SP** |
 | **Total** | **32 User Story** | **108 SP** |
 
 ---
@@ -85,18 +85,18 @@ Seluruh backlog resmi berjumlah **32 User Story (108 Story Points)** yang terbag
 | Sprint | Cakupan Story | Total SP | Status |
 | :--- | :--- | :---: | :--- |
 | **Sprint 1** | Fondasi DB 12 tabel, Landing Page (`index`, `katalog`, `detail_produk`, `profil`), Auth 3 role (`login`, `register`, `logout`), Admin `kategori`, `produk`, `stok`, serta kerangka panel `admin/` & `owner/` | **35 SP** (12 Story) | **Selesai di Kode** |
-| **Sprint 2** | Alur Transaksi Inti: Keranjang & Checkout, Unggah/Ulang Bukti Transfer, Preview & Validasi Bayar Admin (Potong Stok), Daftar Pesanan & Cetak Invoice, Input Resi JNE/J&T (`2–7 hari`), Riwayat Belanja, Konfirmasi Terima & Auto-Selesai | **39 SP** (11 Story) | **Aktif Berikutnya** |
+| **Sprint 2** | Alur Transaksi Inti: Keranjang & Checkout, Unggah/Ulang Bukti Transfer, Preview & Validasi Bayar Admin (Potong Stok), Daftar Pesanan & Cetak Invoice, Input Resi JNE/J&T (`2–7 hari`), Riwayat Belanja, Konfirmasi Terima & Auto-Selesai | **39 SP** (11 Story) | **Aktif Berikutnya (1 Minggu)** |
 | **Sprint 3** | Pasca-Transaksi & Laporan: Komplain Pelanggan & Tindak Lanjut Admin, Transaksi & Persetujuan Refund Owner, Pembukuan Keuangan Admin, Dashboard Penjualan Owner, Laporan Periode & Cetak | **34 SP** (9 Story) | **Rencana** |
 
-### Pembagian Tugas Sprint 2 (Aktif)
+### Pembagian Tugas Sprint 2 (Aktif — 1 Minggu)
 
 | Anggota | ID Story | Ringkasan Fitur | Folder / File Target | SP | Branch Git |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **Habib** | `US20101`, `US20102`, `US10301`, `US10302`, `US20302` | Keranjang, cek stok real-time, hitung total Rupiah & checkout; preview & validasi bukti bayar (potong stok otomatis); konfirmasi terima & auto-selesai `2–7 hari` | `pelanggan/keranjang/`, `pelanggan/checkout/`, `admin/pembayaran/`, `pelanggan/pesanan/konfirmasi.php`, `includes/functions.php` | **19 SP** | `feature/checkout-validasi-autoselesai` |
+| **Habib** | `US20101`, `US20102` | Keranjang, cek stok real-time, hitung subtotal & total Rupiah otomatis, dan checkout | `pelanggan/keranjang/`, `pelanggan/checkout/` | **8 SP** | `feature/keranjang-checkout` |
 | **Matsna** | `US20201`, `US20202` | Lihat rekening toko, unggah bukti bayar transfer (`JPG`/`PNG`/`PDF`), dan unggah ulang bukti jika ditolak Admin | `pelanggan/pembayaran/`, `uploads/bukti_bayar/` | **7 SP** | `feature/unggah-bukti-bayar` |
+| **Andhika** | `US10301`, `US10302` | Daftar & preview bukti bayar pelanggan; validasi bayar (`Valid`/`Ditolak`) & potong stok otomatis + catat pemasukan | `admin/pembayaran/` | **8 SP** | `feature/validasi-pembayaran` |
 | **Naura** | `US10401`, `US10501` | Daftar & update status pesanan Admin; cetak struk/invoice & riwayat belanja | `admin/pesanan/`, `assets/css/cetak.css` | **7 SP** | `feature/pesanan-cetak` |
-| **Ilfi** | `US10402` | Input kurir JNE/J&T, nomor resi, dan estimasi tiba manual `2–7 hari` oleh Admin | `admin/pengiriman/` | **3 SP** | `feature/pengiriman-resi` |
-| **Andhika** | `US20301` | Halaman riwayat belanja pelanggan: status pesanan, kurir, no. resi, dan estimasi tiba | `pelanggan/pesanan/` (`index.php`, `detail.php`) | **3 SP** | `feature/riwayat-pesanan` |
+| **Ilfi** | `US10402`, `US20301`, `US20302` | Input kurir JNE/J&T, no. resi & estimasi manual `2–7 hari`; riwayat belanja pelanggan (status, kurir, resi, estimasi); konfirmasi terima & auto-selesai `2–7 hari` | `admin/pengiriman/`, `pelanggan/pesanan/` (`index.php`, `detail.php`, `konfirmasi.php`), `includes/functions.php` | **9 SP** | `feature/pengiriman-riwayat-selesai` |
 
 > Detail pembagian **Sprint 1, Sprint 2, dan Sprint 3** serta rumus rekap beban kerja tersedia lengkap di [docs/Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx](docs/Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx).
 
@@ -118,7 +118,7 @@ Agar kode seragam dan mudah dipahami seluruh anggota tim, ikuti konvensi berikut
 - **WhatsApp Helper:** Gunakan `link_wa($pesan)` dan `wa_display()` dari `includes/functions.php` agar seluruh tautan konsisten menuju `https://api.whatsapp.com/send`.
 
 ### 2. Aturan Branch & Commit Git
-- Kerjakan tugas pada branch masing-masing dengan awalan `feature/<nama-fitur>` (contoh: `feature/unggah-bukti-bayar`, `feature/pengiriman-resi`).
+- Kerjakan tugas pada branch masing-masing dengan awalan `feature/<nama-fitur>` (contoh: `feature/unggah-bukti-bayar`, `feature/validasi-pembayaran`).
 - Gunakan pesan commit yang jelas dan deskriptif per fitur/perbaikan.
 - **Jangan pernah** meng-commit file lock sementara Microsoft Excel (file berawalan `~$`, seperti `docs/~$Backlog_Mitra_Talang.xlsx`) ke repositori. Pastikan Excel ditutup sebelum melakukan `git add`, atau hanya `git add` file yang dikerjakan.
 
@@ -207,5 +207,5 @@ mitra-talang/
 - [docs/STRUKTUR_FOLDER.md](docs/STRUKTUR_FOLDER.md) — Peta lengkap struktur folder, status implementasi per sprint, konvensi PHP Native `mysqli`, serta relasi 12 tabel & 32 User Story.
 - [docs/Backlog_Mitra_Talang.xlsx](docs/Backlog_Mitra_Talang.xlsx) — Dokumen Product Backlog resmi (**32 User Story / 108 SP**) beserta matriks penilaian prioritas.
 - [docs/Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx](docs/Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx) — Rincian fitur per sprint (Sprint 1–3), pembagian tugas 5 anggota tim, dan rekap beban Story Points.
-- [docs/MitraTalang_UseCasepp.eap](docs/MitraTalang_UseCasepp.eap) — Model Sparx Enterprise Architect (Use Case Diagram & papan Kanban Product Backlog serta Sprint 1–3 untuk 32 User Story / 108 SP).
+- [docs/MitraTalang_UseCase.eap](docs/MitraTalang_UseCase.eap) — Model Sparx Enterprise Architect (Use Case Diagram & papan Kanban Product Backlog serta Sprint 1–3 untuk 32 User Story / 108 SP).
 - [docs/PEMBAGIAN_TUGAS_LANDING_PAGE.md](docs/PEMBAGIAN_TUGAS_LANDING_PAGE.md) — Panduan pembagian tugas & QA dasar tahap Landing Page (Sprint 1).
