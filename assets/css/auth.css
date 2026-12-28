@@ -20,8 +20,16 @@
 .auth-brand {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     margin-bottom: 24px;
+}
+
+.auth-brand-logo {
+    height: 88px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .auth-brand-short {
@@ -157,6 +165,10 @@
 @media (max-width: 575.98px) {
     .auth-card {
         padding: 24px;
+    }
+
+    .auth-brand-logo {
+        height: 74px;
     }
 
     .auth-title {

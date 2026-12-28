@@ -21,9 +21,12 @@ $wa_konsul = link_wa('Halo Mitra Talang, saya ingin bertanya tentang pemesanan b
             <img src="<?= e(BASE_URL . 'assets/img/banner-profil-mtl.png') ?>" alt="Penggilingan padi Mitra Talang" class="w-100">
         </div>
 
-        <div class="pb-3 mb-4 border-bottom">
-            <p class="label-kecil">Profil Usaha</p>
-            <h1 class="fw-bold">MTL Pusat</h1>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 mb-4 border-bottom">
+            <div>
+                <p class="label-kecil">Profil Usaha</p>
+                <h1 class="fw-bold mb-0">MTL Pusat</h1>
+            </div>
+            <img src="<?= e($site['logo']) ?>" alt="Logo <?= e($site['brand_name']) ?>" class="profil-brand-logo" height="60" style="height: 60px; width: auto; max-width: 100%; object-fit: contain;">
         </div>
 
         <div class="row g-4">

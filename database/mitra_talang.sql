@@ -271,7 +271,7 @@ INSERT INTO stok (id_produk, jumlah) VALUES
 
 INSERT INTO info_toko (id_info, nama_toko, alamat, link_maps, deskripsi, no_whatsapp, nama_bank, no_rekening, atas_nama) VALUES
 (1, 'Mitra Talang',
- 'Tim, Sigando, Kec. Padang Panjang Timur, Kota Padang Panjang, Sumatera Barat 27122',
- 'https://www.google.com/maps/search/?api=1&query=Tim%2C%20Sigando%2C%20Kec.%20Padang%20Panjang%20Timur%2C%20Kota%20Padang%20Panjang%2C%20Sumatera%20Barat%2027122',
+ 'GCJM+4FG, Sigando, Kec. Padang Panjang Tim., Kota Padang Panjang, Sumatera Barat 27122',
+ 'https://www.google.com/maps/search/?api=1&query=-0.46965355026693667,100.43357275694785',
  'Mitra Talang adalah usaha jual beli beras, penggilingan padi (heler), dan bubuk kopi giling pilihan yang berlokasi di Sigando, Padang Panjang Timur. Kami menjaga kejujuran takaran, kebersihan hasil gilingan, dan kesegaran kopi sangrai.',
  '6282287239919', 'Bank Nagari', '1234567890', 'Mitra Talang');

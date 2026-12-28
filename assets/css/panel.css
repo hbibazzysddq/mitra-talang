@@ -30,6 +30,13 @@
     text-decoration: none;
 }
 
+.panel-brand-logo {
+    height: 32px;
+    width: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 .panel-brand-short {
     font-size: 22px;
     font-weight: 800;

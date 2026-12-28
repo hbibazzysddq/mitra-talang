@@ -138,6 +138,13 @@ a {
     min-height: 64px;
 }
 
+.brand-logo-nav {
+    height: 36px;
+    width: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 .navbar .nav-link {
     color: var(--color-text-muted);
     border-bottom: 2px solid transparent;
@@ -214,6 +221,13 @@ a {
 
 .footer-judul {
     color: var(--color-text);
+}
+
+.brand-logo-footer {
+    height: 32px;
+    width: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .footer-mtl a {

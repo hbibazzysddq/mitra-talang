@@ -51,9 +51,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 <main class="auth-wrap">
     <div class="auth-card">
         <div class="auth-brand">
-            <span class="auth-brand-short"><?= e($site['brand_short']) ?></span>
-            <span class="auth-brand-sep">|</span>
-            <span class="auth-brand-name"><?= e($site['brand_name']) ?></span>
+            <img src="<?= e($site['logo']) ?>" alt="Logo <?= e($site['brand_name']) ?>" class="auth-brand-logo" height="84" style="height: 84px; width: auto; max-width: 100%; object-fit: contain;">
         </div>
 
         <p class="eyebrow mb-1">Akun Mitra Talang</p>
