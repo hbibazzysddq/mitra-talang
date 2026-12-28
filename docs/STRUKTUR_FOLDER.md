@@ -144,6 +144,8 @@ mitra-talang/
 │   │   ├── panel.css                     # [sudah ada] Gaya layout panel Admin, Owner & Pelanggan
 │   │   └── cetak.css                     # [rencana Sprint 2] Gaya print struk/invoice & laporan
 │   ├── img/
+│   │   ├── logo-mitra-talang.png         # [sudah ada] Logo lengkap Mitra Talang (ikon + teks)
+│   │   ├── logo-mitra-talang-icon.png    # [sudah ada] Ikon logo Mitra Talang (favicon, navbar, topbar, kop cetak)
 │   │   ├── hero-mitra-talang.png         # [sudah ada] Gambar utama hero beranda
 │   │   ├── banner-profil-mtl.png         # [sudah ada] Banner halaman profil toko
 │   │   ├── kategori-beras.png            # [sudah ada] Ilustrasi kategori Beras
@@ -167,7 +169,7 @@ mitra-talang/
     ├── STRUKTUR_FOLDER.md                # [sudah ada] Dokumentasi arsitektur & pemetaan file (berkas ini)
     ├── Backlog_Mitra_Talang.xlsx         # [sudah ada] Backlog resmi 32 User Story (108 SP)
     ├── Rincian_Fitur_per_Sprint_Mitra_Talang.xlsx # [sudah ada] Pembagian kerja 5 orang untuk Sprint 1–3
-    ├── MitraTalang_UseCasepp.eap         # [sudah ada] Model Use Case Diagram & papan Kanban Scrum (32 User Story / 108 SP)
+    ├── MitraTalang_UseCase.eap           # [sudah ada] Model Use Case Diagram & papan Kanban Scrum (32 User Story / 108 SP)
     └── PEMBAGIAN_TUGAS_LANDING_PAGE.md   # [sudah ada] Panduan QA & alur kerja Landing Page Sprint 1
 ```
 
@@ -196,35 +198,35 @@ Seluruh User Story pada `docs/Backlog_Mitra_Talang.xlsx` terpetakan secara langs
 
 > **Catatan Sprint 1:** Matsna menyiapkan kerangka `config/` dan `assets/` pada tahap awal Landing Page. `admin/index.php` dan `owner/index.php` juga sudah dibangun sebagai fondasi panel.
 
-### B. Sprint 2 — Keranjang, Checkout, Pembayaran, Pesanan & Pengiriman (11 Story — 39 SP, Aktif Berikutnya)
+### B. Sprint 2 — Keranjang, Checkout, Pembayaran, Pesanan & Pengiriman (11 Story — 39 SP, Aktif — 1 Minggu)
 
 | ID Story | Judul Fitur | Aktor | PJ | SP | Letak Folder / File Target |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | `US20101` | Keranjang, Cek Stok Real-Time & Checkout | Pelanggan | Habib | 5 | `pelanggan/keranjang/*`, `pelanggan/checkout/*` |
 | `US20102` | Hitung Subtotal & Total Rupiah Otomatis | Pelanggan | Habib | 3 | `pelanggan/keranjang/*`, `pelanggan/checkout/*`, `includes/functions.php` |
-| `US10301` | Daftar & Preview Bukti Bayar | Admin | Habib | 3 | `admin/pembayaran/index.php` |
-| `US10302` | Validasi Bayar & Potong Stok Otomatis | Admin | Habib | 5 | `admin/pembayaran/proses.php` |
-| `US20302` | Konfirmasi Terima & Auto-Selesai 2–7 Hari | Pelanggan | Habib | 3 | `pelanggan/pesanan/konfirmasi.php`, `includes/functions.php` |
 | `US20201` | Lihat Rekening & Unggah Bukti Transfer | Pelanggan | Matsna | 4 | `pelanggan/pembayaran/*`, `uploads/bukti_bayar/` |
 | `US20202` | Unggah Ulang Bukti Ditolak | Pelanggan | Matsna | 3 | `pelanggan/pembayaran/*` |
+| `US10301` | Daftar & Preview Bukti Bayar | Admin | Andhika | 3 | `admin/pembayaran/index.php` |
+| `US10302` | Validasi Bayar & Potong Stok Otomatis | Admin | Andhika | 5 | `admin/pembayaran/proses.php` |
 | `US10401` | Daftar & Update Status Pesanan | Admin | Naura | 3 | `admin/pesanan/index.php`, `admin/pesanan/proses.php` |
 | `US10501` | Cetak Struk/Invoice & Riwayat Belanja | Admin | Naura | 4 | `admin/pesanan/cetak.php`, `assets/css/cetak.css` |
 | `US10402` | Input Kurir JNE/J&T, No. Resi & Estimasi 2–7 Hari | Admin | Ilfi | 3 | `admin/pengiriman/*` |
-| `US20301` | Riwayat Belanja, Status, Kurir, Resi & Estimasi | Pelanggan | Andhika | 3 | `pelanggan/pesanan/index.php`, `pelanggan/pesanan/detail.php` |
+| `US20301` | Riwayat Belanja, Status, Kurir, Resi & Estimasi | Pelanggan | Ilfi | 3 | `pelanggan/pesanan/index.php`, `pelanggan/pesanan/detail.php` |
+| `US20302` | Konfirmasi Terima & Auto-Selesai 2–7 Hari | Pelanggan | Ilfi | 3 | `pelanggan/pesanan/konfirmasi.php`, `includes/functions.php` |
 
 ### C. Sprint 3 — Komplain, Refund, Pembukuan Keuangan & Laporan Owner (9 Story — 34 SP, Rencana)
 
 | ID Story | Judul Fitur | Aktor | PJ | SP | Letak Folder / File Target |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| `US20401` | Ajukan Komplain | Pelanggan | Ilfi | 3 | `pelanggan/komplain/*`, `uploads/bukti_komplain/` |
-| `US20402` | Lihat Status & Kompensasi | Pelanggan | Ilfi | 3 | `pelanggan/komplain/index.php` |
+| `US20401` | Ajukan Komplain | Pelanggan | Andhika | 3 | `pelanggan/komplain/*`, `uploads/bukti_komplain/` |
+| `US20402` | Lihat Status & Kompensasi | Pelanggan | Andhika | 3 | `pelanggan/komplain/index.php` |
 | `US10601` | Daftar, Notifikasi & Detail Komplain Admin | Admin | Ilfi | 3 | `admin/komplain/index.php` |
 | `US10602` | Tindak Lanjut Komplain & Teruskan Refund | Admin | Ilfi | 5 | `admin/komplain/proses.php` |
 | `US30201` | Cek Data Transaksi Owner | Owner | Habib | 3 | `owner/transaksi/index.php` |
 | `US30202` | Proses Persetujuan Refund ke Keuangan | Owner | Habib | 3 | `owner/refund/*` |
 | `US30101` | Dashboard Owner (Penjualan, Produk & Stok) | Owner | Naura | 5 | `owner/index.php` |
 | `US30301` | Laporan Transaksi per Periode & Cetak | Owner | Matsna | 5 | `owner/laporan/*`, `assets/css/cetak.css` |
-| `US10701` | Pembukuan Keuangan (Masuk Otomatis & Keluar) | Admin | Andhika | 4 | `admin/keuangan/*` |
+| `US10701` | Pembukuan Keuangan (Masuk Otomatis & Keluar) | Admin | Matsna | 4 | `admin/keuangan/*` |
 
 ---
 
@@ -260,10 +262,10 @@ Basis data **`db_mitra_talang`** terdiri dari **12 tabel InnoDB** dengan relasi 
 ### Pembagian Branch Git Sprint 2
 | Anggota | Nama Branch | Beban Sprint 2 |
 | :--- | :--- | :---: |
-| **Habib** | `feature/checkout-validasi-autoselesai` | 19 SP |
+| **Habib** | `feature/keranjang-checkout` | 8 SP |
 | **Matsna** | `feature/unggah-bukti-bayar` | 7 SP |
+| **Andhika** | `feature/validasi-pembayaran` | 8 SP |
 | **Naura** | `feature/pesanan-cetak` | 7 SP |
-| **Ilfi** | `feature/pengiriman-resi` | 3 SP |
-| **Andhika** | `feature/riwayat-pesanan` | 3 SP |
+| **Ilfi** | `feature/pengiriman-riwayat-selesai` | 9 SP |
 
 > **Pengingat Git:** Tutup Microsoft Excel sebelum `git add` / `git commit` agar berkas kunci sementara berawalan `~$` di folder `docs/` tidak ikut ter-commit.
