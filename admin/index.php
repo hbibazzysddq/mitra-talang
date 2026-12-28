@@ -35,6 +35,18 @@ $qPelanggan = mysqli_query($db, "SELECT COUNT(*) AS total FROM users WHERE role 
 $rPelanggan = $qPelanggan ? mysqli_fetch_assoc($qPelanggan) : null;
 $totalPelanggan = $rPelanggan ? (int) $rPelanggan['total'] : 0;
 
+$qBayarMenunggu = mysqli_query($db, "SELECT COUNT(*) AS total FROM pembayaran WHERE status_pembayaran = 'Menunggu Verifikasi'");
+$rBayarMenunggu = $qBayarMenunggu ? mysqli_fetch_assoc($qBayarMenunggu) : null;
+$bayarMenunggu = $rBayarMenunggu ? (int) $rBayarMenunggu['total'] : 0;
+
+$qPesananAktif = mysqli_query($db, "SELECT COUNT(*) AS total FROM pesanan WHERE status_pesanan IN ('Menunggu Pembayaran', 'Diproses', 'Dikirim')");
+$rPesananAktif = $qPesananAktif ? mysqli_fetch_assoc($qPesananAktif) : null;
+$pesananAktif = $rPesananAktif ? (int) $rPesananAktif['total'] : 0;
+
+$qPesananDiproses = mysqli_query($db, "SELECT COUNT(*) AS total FROM pesanan WHERE status_pesanan = 'Diproses'");
+$rPesananDiproses = $qPesananDiproses ? mysqli_fetch_assoc($qPesananDiproses) : null;
+$pesananDiproses = $rPesananDiproses ? (int) $rPesananDiproses['total'] : 0;
+
 $queryTerbaru = mysqli_query(
     $db,
     'SELECT p.*, k.nama_kategori, COALESCE(s.jumlah, 0) AS jumlah_stok
@@ -162,6 +174,24 @@ require_once __DIR__ . '/../includes/header_panel.php';
                 <a href="<?= e(BASE_URL) ?>admin/kategori/index.php" class="btn btn-outline-dark text-start">Kelola kategori produk</a>
                 <a href="<?= e(BASE_URL) ?>admin/produk/index.php" class="btn btn-outline-dark text-start">Kelola data produk</a>
                 <a href="<?= e(BASE_URL) ?>admin/stok/index.php" class="btn btn-outline-dark text-start">Perbarui jumlah stok</a>
+                <a href="<?= e(BASE_URL) ?>admin/pembayaran/index.php" class="btn btn-outline-dark d-flex justify-content-between align-items-center text-start">
+                    <span>Verifikasi pembayaran masuk</span>
+                    <?php if ($bayarMenunggu > 0): ?>
+                        <span class="badge-soft badge-soft-warning"><?= $bayarMenunggu ?></span>
+                    <?php endif; ?>
+                </a>
+                <a href="<?= e(BASE_URL) ?>admin/pesanan/index.php" class="btn btn-outline-dark d-flex justify-content-between align-items-center text-start">
+                    <span>Kelola &amp; cetak pesanan</span>
+                    <?php if ($pesananAktif > 0): ?>
+                        <span class="badge-soft badge-soft-info"><?= $pesananAktif ?></span>
+                    <?php endif; ?>
+                </a>
+                <a href="<?= e(BASE_URL) ?>admin/pengiriman/index.php" class="btn btn-outline-dark d-flex justify-content-between align-items-center text-start">
+                    <span>Input resi pengiriman</span>
+                    <?php if ($pesananDiproses > 0): ?>
+                        <span class="badge-soft badge-soft-warning"><?= $pesananDiproses ?></span>
+                    <?php endif; ?>
+                </a>
             </div>
         </div>
     </div>
